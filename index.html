@@ -20,7 +20,7 @@ canvas{max-width:100%;max-height:46vh;display:block}
 .row{display:flex;gap:8px;align-items:center;margin-top:10px}.row>*{flex:1;min-width:0}.row>.fit{flex:0 0 auto}
 input[type=range]{padding:0;direction:ltr;accent-color:var(--b);background:none;border:0;height:34px;width:100%}
 input[type=file]{display:none}
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
 nav button[aria-selected=true]{border-color:var(--b);background:#27214a}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}
 .panel button,.panel select,.panel input,.panel .btn{background:#211f31}
@@ -28,8 +28,9 @@ nav button[aria-selected=true]{border-color:var(--b);background:#27214a}
 label{display:block;color:var(--mute);font-size:.9rem;margin-top:8px}
 .tlbox{position:relative;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 #tl{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}#tl::-webkit-scrollbar{display:none}
-#tracks{position:relative;height:138px}
-.head{position:absolute;top:4px;bottom:4px;left:50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #000;pointer-events:none}
+#tracks{position:relative;height:190px}
+#tracks .voc{top:162px;height:22px;background:#2456a6}
+.head{z-index:3;position:absolute;top:4px;bottom:4px;left:50%;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #000;pointer-events:none}
 .tick{position:absolute;top:4px;font-size:.65rem;color:var(--mute)}
 #tracks button{position:absolute;padding:0 6px;border-radius:8px;border:1px solid var(--bg);font-size:.7rem;overflow:hidden;white-space:nowrap;text-align:left}
 #tracks .clip{top:22px;height:56px;background:var(--line) repeat-x left/auto 100%;text-shadow:0 0 4px #000,0 0 4px #000}
@@ -37,6 +38,9 @@ label{display:block;color:var(--mute);font-size:.9rem;margin-top:8px}
 #tracks .txt{top:82px;height:24px;background:#8a5a12}
 #tracks .mus{top:110px;height:22px;background:#146152}
 #clipTools .row{display:grid;grid-template-columns:1fr 1fr}
+#tracks .stk{top:136px;height:22px;background:#7a2e62}
+#tracks .handle{position:absolute;top:22px;height:56px;width:22px;background:var(--a);border-radius:6px;z-index:2;cursor:ew-resize;touch-action:none;display:flex;align-items:center;justify-content:center;font-weight:700}
+canvas{touch-action:pan-y}canvas.drag{touch-action:none;cursor:move}
 .wide{display:block;width:100%;margin-top:10px}
 #status{text-align:center;color:var(--mute);min-height:1.5em;line-height:1.6}
 progress{width:100%}
@@ -44,11 +48,14 @@ a.btn{display:block;text-decoration:none;margin-top:8px}
 </style>
 </head>
 <body>
-<header><h1>✦ لقطة <small style="font-size:.8rem">v5</small></h1><select id="lang" aria-label="Language" style="margin-inline-start:auto"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button class="main" id="export" disabled>تصدير</button></header>
+<header><h1>✦ لقطة <small style="font-size:.8rem">v8</small></h1><select id="lang" aria-label="Language" style="margin-inline-start:auto"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button class="main" id="export" disabled>تصدير</button></header>
 <label>جودة التصدير<select class="wide" id="quality"><option value="480">سريعة 480p (للهواتف التي تتثاقل)</option><option value="720">عالية 720p</option></select></label>
 <div class="stage"><canvas id="canvas" width="720" height="1280"></canvas></div>
 <div class="row"><button class="fit" id="play" disabled aria-label="تشغيل">▶</button><input type="range" id="seek" min="0" max="1" step="any" value="0" hidden><span class="fit" id="time" dir="ltr">0:00 / 0:00</span></div>
+<div class="row"><button id="undo" disabled>↩️ تراجع</button><button id="newProject">🆕 مشروع جديد</button></div>
+<p id="saveState" role="status" style="margin:4px 0 0;text-align:center;font-size:.75rem;color:var(--mute)"></p>
 <div class="tlbox" dir="ltr"><div id="tl"><div id="tracks"></div></div><div class="head"></div></div>
+<button class="main wide" id="recStop" hidden>⏹ إيقاف التسجيل</button>
 <progress id="progress" max="1" value="0" hidden></progress>
 <button class="wide" id="cancel" hidden>إلغاء التصدير</button>
 <p id="status" role="status">أضف فيديو لتبدأ ✨</p>
@@ -56,16 +63,17 @@ a.btn{display:block;text-decoration:none;margin-top:8px}
 
 <div id="workspace">
 <nav>
-<button data-tab="clips" aria-selected="true">🎞️ المقاطع</button><button data-tab="texts" aria-selected="false">🔤 النصوص</button><button data-tab="sound" aria-selected="false">🎵 الصوت</button><button data-tab="look" aria-selected="false">🎨 المظهر</button>
+<button data-tab="clips" aria-selected="true">🎞️ المقاطع</button><button data-tab="texts" aria-selected="false">🔤 النصوص</button><button data-tab="sound" aria-selected="false">🎵 الصوت</button><button data-tab="look" aria-selected="false">🎨 المظهر</button><button data-tab="stickers" aria-selected="false">😀 ملصقات</button><button data-tab="ai" aria-selected="false">🤖 ذكاء اصطناعي</button>
 </nav>
 
 <section class="panel" id="tab-clips">
-<label class="btn main wide">＋ إضافة فيديو<input type="file" id="videos" accept="video/*" multiple></label>
+<div class="row"><label class="btn main">＋ إضافة فيديو<input type="file" id="videos" accept="video/*" multiple></label><label class="btn main">🖼️ إضافة صور<input type="file" id="images" accept="image/*" multiple></label></div>
 <div id="clipTools" hidden>
 <label>بداية المقطع <b id="inText"></b><input type="range" id="clipIn" step="any" min="0"></label>
 <label>نهاية المقطع <b id="outText"></b><input type="range" id="clipOut" step="any" min="0"></label>
 <div class="row"><button id="split">✂️ قسم هنا</button><button id="earlier">قدّم</button><button id="later">أخّر</button><button id="remove">🗑️ حذف</button></div>
 </div>
+<label>سرعة المقطع المحدد<select class="wide" id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
 <label>مقاس الفيديو<select class="wide" id="ratio"><option value="720x1280">طولي 9:16</option><option value="1280x720">عرضي 16:9</option><option value="1080x1080">مربع 1:1</option></select></label>
 </section>
 
@@ -73,8 +81,28 @@ a.btn{display:block;text-decoration:none;margin-top:8px}
 <input class="wide" id="newText" placeholder="اكتب النص أو الترجمة">
 <div class="row"><select id="textPos"><option value="0.86">أسفل</option><option value="0.5">وسط</option><option value="0.14">أعلى</option></select><input type="color" id="textColor" value="#ffffff" aria-label="لون النص" style="height:44px"><select id="textSize"><option value="0.06">متوسط</option><option value="0.045">صغير</option><option value="0.09">كبير</option></select></div>
 <label>مدة الظهور بالثواني (من موضع الشريط الحالي)<input class="wide" type="number" id="textDur" value="3" min="0.5" step="0.5"></label>
+<div class="row"><select id="textAnim" aria-label="حركة النص"><option value="none">بدون حركة</option><option value="fade">ظهور تدريجي</option><option value="pop">قفزة</option><option value="rise">صعود</option></select><select id="textBox" aria-label="خلفية النص"><option value="">بدون خلفية</option><option value="1">خلفية داكنة</option></select></div>
 <button class="main wide" id="addText">إضافة النص</button>
+<button class="wide" id="cancelEdit" hidden>إلغاء التعديل</button>
+<label>اضغط على نص من القائمة لتعديله، أو اسحبه على الشاشة لتغيير مكانه</label>
 <div id="textList"></div>
+</section>
+
+<section class="panel" id="tab-stickers" hidden>
+<div class="row" id="emojis" style="flex-wrap:wrap"></div>
+<label class="btn wide">🏷️ إضافة شعار أو صورة فوق الفيديو<input type="file" id="logoFile" accept="image/*"></label>
+<label>حجم العنصر المحدد<input type="range" id="stkSize" min="0.08" max="0.9" step="0.01" value="0.25"></label>
+<label>شفافية العنصر المحدد<input type="range" id="stkAlpha" min="0.1" max="1" step="0.05" value="1"></label>
+<div class="row"><button id="stkAll">طوال الفيديو</button><button id="stkHere">3 ثوانٍ من هنا</button></div>
+<label>اسحب الملصق أو الشعار على الشاشة لتغيير مكانه</label>
+<div id="stkList"></div>
+</section>
+<section class="panel" id="tab-ai" hidden>
+<p style="margin:0;line-height:1.7">ترجمة تلقائية (تجريبية): تحول الكلام إلى نصوص على الفيديو. تحتاج إلى الإنترنت لتنزيل نموذج الذكاء الاصطناعي، ويُعالج الصوت على جهازك. راجع النتيجة لأنها قد تحتوي على أخطاء.</p>
+<label>لغة الكلام<select class="wide" id="aiLang"><option value="arabic">العربية</option><option value="french">Français</option><option value="english">English</option></select></label>
+<button class="main wide" id="aiRun">🤖 إنشاء الترجمة</button>
+<button class="wide" id="aiStop" hidden>إيقاف</button>
+<p id="aiStatus" role="status"></p>
 </section>
 
 <section class="panel" id="tab-sound" hidden>
@@ -82,6 +110,10 @@ a.btn{display:block;text-decoration:none;margin-top:8px}
 <p id="musicName">لا توجد موسيقى</p>
 <button class="wide" id="noMusic" hidden>حذف الموسيقى</button>
 <label>صوت الموسيقى<input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.5"></label>
+<label>🎙️ التعليق الصوتي: يبدأ من موضع المؤشر. لا تسمع الفيديو أثناء التسجيل.</label>
+<button class="main wide" id="record">🎙️ تسجيل صوتي</button>
+<div id="voiceList"></div>
+<label>صوت التعليق<input type="range" id="voiceVol" min="0" max="1" step="0.05" value="1"></label>
 <label>صوت المقطع المحدد<input type="range" id="clipVol" min="0" max="1" step="0.05" value="1"></label>
 </section>
 
@@ -95,7 +127,7 @@ a.btn{display:block;text-decoration:none;margin-top:8px}
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),g=canvas.getContext('2d');
 /* اللغات */
-const DICT={"✦ لقطة": ["✦ Laqta", "✦ Laqta"], "تصدير": ["Exporter", "Export"], "جودة التصدير": ["Qualité d’export", "Export quality"], "سريعة 480p (للهواتف التي تتثاقل)": ["Rapide 480p (téléphones lents)", "Fast 480p (slower phones)"], "عالية 720p": ["Haute 720p", "High 720p"], "إلغاء التصدير": ["Annuler l’export", "Cancel export"], "أضف فيديو لتبدأ ✨": ["Ajoutez une vidéo pour commencer ✨", "Add a video to start ✨"], "⬇ تنزيل الفيديو": ["⬇ Télécharger la vidéo", "⬇ Download video"], "مشاركة أو حفظ": ["Partager ou enregistrer", "Share or save"], "🎞️ المقاطع": ["🎞️ Clips", "🎞️ Clips"], "🔤 النصوص": ["🔤 Textes", "🔤 Text"], "🎵 الصوت": ["🎵 Son", "🎵 Audio"], "🎨 المظهر": ["🎨 Style", "🎨 Style"], "＋ إضافة فيديو": ["＋ Ajouter une vidéo", "＋ Add video"], "بداية المقطع": ["Début du clip", "Clip start"], "نهاية المقطع": ["Fin du clip", "Clip end"], "✂️ قسم هنا": ["✂️ Diviser ici", "✂️ Split here"], "قدّم": ["Placer avant", "Move earlier"], "أخّر": ["Placer après", "Move later"], "🗑️ حذف": ["🗑️ Supprimer", "🗑️ Delete"], "مقاس الفيديو": ["Format de la vidéo", "Video format"], "طولي 9:16": ["Vertical 9:16", "Portrait 9:16"], "عرضي 16:9": ["Horizontal 16:9", "Landscape 16:9"], "مربع 1:1": ["Carré 1:1", "Square 1:1"], "أسفل": ["Bas", "Bottom"], "وسط": ["Centre", "Middle"], "أعلى": ["Haut", "Top"], "متوسط": ["Moyen", "Medium"], "صغير": ["Petit", "Small"], "كبير": ["Grand", "Large"], "مدة الظهور بالثواني (من موضع الشريط الحالي)": ["Durée en secondes (depuis le curseur)", "Duration in seconds (from the playhead)"], "إضافة النص": ["Ajouter le texte", "Add text"], "🎵 اختيار موسيقى": ["🎵 Choisir une musique", "🎵 Choose music"], "لا توجد موسيقى": ["Aucune musique", "No music"], "حذف الموسيقى": ["Supprimer la musique", "Remove music"], "صوت الموسيقى": ["Volume de la musique", "Music volume"], "صوت المقطع المحدد": ["Volume du clip sélectionné", "Selected clip volume"], "فلتر المقطع المحدد": ["Filtre du clip sélectionné", "Selected clip filter"], "بدون": ["Aucun", "None"], "أبيض وأسود": ["Noir et blanc", "Black and white"], "عتيق": ["Vintage", "Vintage"], "دافئ": ["Chaud", "Warm"], "بارد": ["Froid", "Cool"], "مشرق": ["Lumineux", "Bright"], "سينمائي داكن": ["Cinéma sombre", "Dark cinematic"], "الانتقال عند دخول المقطع المحدد": ["Transition à l’entrée du clip sélectionné", "Transition into selected clip"], "ظهور من الأسود": ["Fondu depuis le noir", "Fade from black"], "تلاشي متداخل": ["Fondu enchaîné", "Dissolve"], "انزلاق": ["Glissement", "Slide"], "تكبير": ["Zoom", "Zoom"], "تشغيل": ["Lecture", "Play"], "اكتب النص أو الترجمة": ["Écrivez le texte ou le sous-titre", "Type text or subtitle"], "لون النص": ["Couleur du texte", "Text color"], "تعذر عرض هذا المقطع.": ["Impossible d’afficher ce clip.", "Cannot display this clip."], "تعذر التشغيل، اضغط مرة أخرى.": ["Lecture impossible, réessayez.", "Playback failed, tap again."], " ث": [" s", " s"], "جارٍ فتح ": ["Ouverture de ", "Opening "], "تعذر فتح الملف: ": ["Impossible d’ouvrir le fichier : ", "Cannot open file: "], " (السبب: ": [" (raison : ", " (reason: "], "، الرمز: ": [", code : ", ", code: "], "، العنوان: ": [", protocole : ", ", protocol: "], "حرّك الشريط إلى داخل المقطع ثم اقسم.": ["Placez le curseur à l’intérieur du clip.", "Move the playhead inside the clip first."], "تم التقسيم ✂️": ["Clip divisé ✂️", "Clip split ✂️"], "حذف النص": ["Supprimer le texte", "Delete text"], "اكتب النص أولاً.": ["Écrivez d’abord le texte.", "Type the text first."], "أضف فيديو أولاً.": ["Ajoutez d’abord une vidéo.", "Add a video first."], "أضيف النص ✅": ["Texte ajouté ✅", "Text added ✅"], "تعذر فتح ملف الصوت.": ["Impossible d’ouvrir le fichier audio.", "Cannot open the audio file."], "هذا المتصفح لا يدعم التصدير.": ["Ce navigateur ne permet pas l’export.", "This browser does not support export."], "جارٍ التصدير... أبقِ الصفحة مفتوحة.": ["Export en cours… gardez la page ouverte.", "Exporting… keep this page open."], "تم إلغاء التصدير.": ["Export annulé.", "Export cancelled."], "فيديوك جاهز 🎉 (": ["Votre vidéo est prête 🎉 (", "Your video is ready 🎉 ("], "فشل التصدير: ": ["Échec de l’export : ", "Export failed: "], "توقف التصدير لأنك غادرت الصفحة.": ["Export arrêté : vous avez quitté la page.", "Export stopped because you left the page."]};
+const DICT={"✦ لقطة": ["✦ Laqta", "✦ Laqta"], "تصدير": ["Exporter", "Export"], "جودة التصدير": ["Qualité d’export", "Export quality"], "سريعة 480p (للهواتف التي تتثاقل)": ["Rapide 480p (téléphones lents)", "Fast 480p (slower phones)"], "عالية 720p": ["Haute 720p", "High 720p"], "إلغاء التصدير": ["Annuler l’export", "Cancel export"], "أضف فيديو لتبدأ ✨": ["Ajoutez une vidéo pour commencer ✨", "Add a video to start ✨"], "⬇ تنزيل الفيديو": ["⬇ Télécharger la vidéo", "⬇ Download video"], "مشاركة أو حفظ": ["Partager ou enregistrer", "Share or save"], "🎞️ المقاطع": ["🎞️ Clips", "🎞️ Clips"], "🔤 النصوص": ["🔤 Textes", "🔤 Text"], "🎵 الصوت": ["🎵 Son", "🎵 Audio"], "🎨 المظهر": ["🎨 Style", "🎨 Style"], "＋ إضافة فيديو": ["＋ Ajouter une vidéo", "＋ Add video"], "بداية المقطع": ["Début du clip", "Clip start"], "نهاية المقطع": ["Fin du clip", "Clip end"], "✂️ قسم هنا": ["✂️ Diviser ici", "✂️ Split here"], "قدّم": ["Placer avant", "Move earlier"], "أخّر": ["Placer après", "Move later"], "🗑️ حذف": ["🗑️ Supprimer", "🗑️ Delete"], "مقاس الفيديو": ["Format de la vidéo", "Video format"], "طولي 9:16": ["Vertical 9:16", "Portrait 9:16"], "عرضي 16:9": ["Horizontal 16:9", "Landscape 16:9"], "مربع 1:1": ["Carré 1:1", "Square 1:1"], "أسفل": ["Bas", "Bottom"], "وسط": ["Centre", "Middle"], "أعلى": ["Haut", "Top"], "متوسط": ["Moyen", "Medium"], "صغير": ["Petit", "Small"], "كبير": ["Grand", "Large"], "مدة الظهور بالثواني (من موضع الشريط الحالي)": ["Durée en secondes (depuis le curseur)", "Duration in seconds (from the playhead)"], "إضافة النص": ["Ajouter le texte", "Add text"], "🎵 اختيار موسيقى": ["🎵 Choisir une musique", "🎵 Choose music"], "لا توجد موسيقى": ["Aucune musique", "No music"], "حذف الموسيقى": ["Supprimer la musique", "Remove music"], "صوت الموسيقى": ["Volume de la musique", "Music volume"], "صوت المقطع المحدد": ["Volume du clip sélectionné", "Selected clip volume"], "فلتر المقطع المحدد": ["Filtre du clip sélectionné", "Selected clip filter"], "بدون": ["Aucun", "None"], "أبيض وأسود": ["Noir et blanc", "Black and white"], "عتيق": ["Vintage", "Vintage"], "دافئ": ["Chaud", "Warm"], "بارد": ["Froid", "Cool"], "مشرق": ["Lumineux", "Bright"], "سينمائي داكن": ["Cinéma sombre", "Dark cinematic"], "الانتقال عند دخول المقطع المحدد": ["Transition à l’entrée du clip sélectionné", "Transition into selected clip"], "ظهور من الأسود": ["Fondu depuis le noir", "Fade from black"], "تلاشي متداخل": ["Fondu enchaîné", "Dissolve"], "انزلاق": ["Glissement", "Slide"], "تكبير": ["Zoom", "Zoom"], "تشغيل": ["Lecture", "Play"], "اكتب النص أو الترجمة": ["Écrivez le texte ou le sous-titre", "Type text or subtitle"], "لون النص": ["Couleur du texte", "Text color"], "تعذر عرض هذا المقطع.": ["Impossible d’afficher ce clip.", "Cannot display this clip."], "تعذر التشغيل، اضغط مرة أخرى.": ["Lecture impossible, réessayez.", "Playback failed, tap again."], " ث": [" s", " s"], "جارٍ فتح ": ["Ouverture de ", "Opening "], "تعذر فتح الملف: ": ["Impossible d’ouvrir le fichier : ", "Cannot open file: "], " (السبب: ": [" (raison : ", " (reason: "], "، الرمز: ": [", code : ", ", code: "], "، العنوان: ": [", protocole : ", ", protocol: "], "حرّك الشريط إلى داخل المقطع ثم اقسم.": ["Placez le curseur à l’intérieur du clip.", "Move the playhead inside the clip first."], "تم التقسيم ✂️": ["Clip divisé ✂️", "Clip split ✂️"], "حذف النص": ["Supprimer le texte", "Delete text"], "اكتب النص أولاً.": ["Écrivez d’abord le texte.", "Type the text first."], "أضف فيديو أولاً.": ["Ajoutez d’abord une vidéo.", "Add a video first."], "أضيف النص ✅": ["Texte ajouté ✅", "Text added ✅"], "تعذر فتح ملف الصوت.": ["Impossible d’ouvrir le fichier audio.", "Cannot open the audio file."], "هذا المتصفح لا يدعم التصدير.": ["Ce navigateur ne permet pas l’export.", "This browser does not support export."], "جارٍ التصدير... أبقِ الصفحة مفتوحة.": ["Export en cours… gardez la page ouverte.", "Exporting… keep this page open."], "تم إلغاء التصدير.": ["Export annulé.", "Export cancelled."], "فيديوك جاهز 🎉 (": ["Votre vidéo est prête 🎉 (", "Your video is ready 🎉 ("], "فشل التصدير: ": ["Échec de l’export : ", "Export failed: "], "توقف التصدير لأنك غادرت الصفحة.": ["Export arrêté : vous avez quitté la page.", "Export stopped because you left the page."], "↩️ تراجع": ["↩️ Annuler", "↩️ Undo"], "🆕 مشروع جديد": ["🆕 Nouveau projet", "🆕 New project"], "سرعة المقطع المحدد": ["Vitesse du clip sélectionné", "Selected clip speed"], "حركة النص": ["Animation du texte", "Text animation"], "بدون حركة": ["Sans animation", "No animation"], "ظهور تدريجي": ["Fondu", "Fade in"], "قفزة": ["Rebond", "Pop"], "صعود": ["Montée", "Rise"], "خلفية النص": ["Fond du texte", "Text background"], "بدون خلفية": ["Sans fond", "No background"], "خلفية داكنة": ["Fond sombre", "Dark background"], "جارٍ الحفظ...": ["Enregistrement…", "Saving…"], "💾 تم حفظ المشروع على هذا الجهاز": ["💾 Projet enregistré sur cet appareil", "💾 Project saved on this device"], "⚠️ تعذر حفظ المشروع. لا تغلق الصفحة قبل التصدير.": ["⚠️ Enregistrement impossible. Exportez avant de fermer la page.", "⚠️ Could not save. Export before closing the page."], "جارٍ استعادة مشروعك...": ["Restauration de votre projet…", "Restoring your project…"], "✅ تمت استعادة مشروعك": ["✅ Projet restauré", "✅ Project restored"], "💾 الحفظ التلقائي مفعّل": ["💾 Enregistrement automatique activé", "💾 Autosave is on"], "⚠️ تعذر استعادة المشروع أو تفعيل الحفظ. أعد تحميل الصفحة، أو اضغط «مشروع جديد».": ["⚠️ Restauration ou enregistrement impossible. Rechargez la page ou créez un nouveau projet.", "⚠️ Could not restore or enable saving. Reload the page or start a new project."], "بدء مشروع جديد؟ سيُحذف المشروع الحالي نهائياً.": ["Nouveau projet ? Le projet actuel sera définitivement supprimé.", "Start a new project? The current one will be permanently deleted."], "🖼️ إضافة صور": ["🖼️ Ajouter des photos", "🖼️ Add photos"], "😀 ملصقات": ["😀 Stickers", "😀 Stickers"], "🤖 ذكاء اصطناعي": ["🤖 IA", "🤖 AI"], "🏷️ إضافة شعار أو صورة فوق الفيديو": ["🏷️ Ajouter un logo ou une image", "🏷️ Add a logo or overlay image"], "حجم العنصر المحدد": ["Taille de l’élément sélectionné", "Selected item size"], "شفافية العنصر المحدد": ["Opacité de l’élément sélectionné", "Selected item opacity"], "طوال الفيديو": ["Toute la vidéo", "Whole video"], "3 ثوانٍ من هنا": ["3 s à partir d’ici", "3 s from here"], "اسحب الملصق أو الشعار على الشاشة لتغيير مكانه": ["Faites glisser le sticker ou le logo pour le déplacer", "Drag the sticker or logo on screen to move it"], "ترجمة تلقائية (تجريبية): تحول الكلام إلى نصوص على الفيديو. تحتاج إلى الإنترنت لتنزيل نموذج الذكاء الاصطناعي، ويُعالج الصوت على جهازك. راجع النتيجة لأنها قد تحتوي على أخطاء.": ["Sous-titres automatiques (expérimental) : transforme la parole en texte. Internet est nécessaire pour télécharger le modèle d’IA ; le son est traité sur votre appareil. Relisez le résultat, il peut contenir des erreurs.", "Auto subtitles (experimental): turns speech into on-screen text. Internet is needed to download the AI model; audio is processed on your device. Check the result, it may contain errors."], "لغة الكلام": ["Langue parlée", "Spoken language"], "🤖 إنشاء الترجمة": ["🤖 Créer les sous-titres", "🤖 Create subtitles"], "إيقاف": ["Arrêter", "Stop"], "حذف": ["Supprimer", "Delete"], "الترجمة التلقائية متاحة حالياً للفيديوهات حتى 3 دقائق.": ["Les sous-titres automatiques sont limités à 3 minutes.", "Auto subtitles currently work for videos up to 3 minutes."], "جارٍ استخراج الصوت...": ["Extraction du son…", "Extracting audio…"], "تعذر قراءة الصوت من المقاطع.": ["Impossible de lire le son des clips.", "Could not read audio from the clips."], "جارٍ تنزيل نموذج الذكاء الاصطناعي: ": ["Téléchargement du modèle d’IA : ", "Downloading AI model: "], "جارٍ تحليل الكلام: ": ["Analyse de la parole : ", "Analyzing speech: "], "تغيرت المقاطع أثناء التحليل. أعد المحاولة.": ["Les clips ont changé pendant l’analyse. Réessayez.", "Clips changed during analysis. Try again."], "تمت إضافة الترجمة ✅ عدد الجمل: ": ["Sous-titres ajoutés ✅ phrases : ", "Subtitles added ✅ lines: "], "لم يُكتشف أي كلام.": ["Aucune parole détectée.", "No speech detected."], "تعذر إنشاء الترجمة: ": ["Échec des sous-titres : ", "Subtitles failed: "], "⏹ إيقاف التسجيل": ["⏹ Arrêter l’enregistrement", "⏹ Stop recording"], "🎙️ التعليق الصوتي: يبدأ من موضع المؤشر. لا تسمع الفيديو أثناء التسجيل.": ["🎙️ Voix off : démarre au curseur. La vidéo est muette pendant l’enregistrement.", "🎙️ Voice-over: starts at the playhead. The video is muted while recording."], "🎙️ تسجيل صوتي": ["🎙️ Enregistrer ma voix", "🎙️ Record voice"], "صوت التعليق": ["Volume de la voix off", "Voice-over volume"], "إلغاء التعديل": ["Annuler la modification", "Cancel editing"], "اضغط على نص من القائمة لتعديله، أو اسحبه على الشاشة لتغيير مكانه": ["Touchez un texte de la liste pour le modifier, ou faites-le glisser sur l’écran", "Tap a text in the list to edit it, or drag it on screen to move it"], "حفظ التعديل": ["Enregistrer la modification", "Save changes"], "تم تعديل النص ✅": ["Texte modifié ✅", "Text updated ✅"], "هذا المتصفح لا يدعم تسجيل الصوت.": ["Ce navigateur ne permet pas l’enregistrement audio.", "This browser does not support audio recording."], "اسمح باستعمال الميكروفون...": ["Autorisez le microphone…", "Allow microphone access…"], "🔴 جارٍ التسجيل... تكلم الآن": ["🔴 Enregistrement… parlez maintenant", "🔴 Recording… speak now"], "التسجيل قصير جداً.": ["Enregistrement trop court.", "Recording is too short."], "تم حفظ التسجيل ✅ اضغط ▶ لسماعه": ["Enregistrement ajouté ✅ appuyez sur ▶", "Recording added ✅ press ▶ to hear it"], "لم يُسمح باستعمال الميكروفون. فعّل الإذن من إعدادات المتصفح.": ["Microphone refusé. Autorisez-le dans les réglages du navigateur.", "Microphone blocked. Allow it in your browser settings."], "تعذر التسجيل: ": ["Échec de l’enregistrement : ", "Recording failed: "]};
 let lang='ar';try{lang=localStorage.getItem('laqta-lang')||'ar'}catch{}
 if(!['ar','fr','en'].includes(lang))lang='ar';
 const L=k=>lang==='ar'?k:DICT[k]?.[lang==='fr'?0:1]??k;
@@ -115,7 +147,7 @@ let wake_=null,T=0,playing=false,busy=false,run=0,raf,job=null,resultUrl,resultF
 const prev=document.createElement('canvas');let hasPrev=false;
 
 const say=s=>$('status').textContent=s;
-const len=c=>c.out-c.in;
+const len=c=>(c.out-c.in)/c.speed;
 const total=()=>clips.reduce((s,c)=>s+len(c),0);
 const offset=i=>clips.slice(0,i).reduce((s,c)=>s+len(c),0);
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -127,10 +159,18 @@ function ensureAudio(){
  if(!actx){const C=window.AudioContext||window.webkitAudioContext;actx=new C();master=actx.createGain();speaker=actx.createGain();streamOut=actx.createMediaStreamDestination();master.connect(speaker);speaker.connect(actx.destination);master.connect(streamOut)}
  if(actx.state!=='running')actx.resume().catch(()=>{});
 }
-function wire(item,vol){if(!item.gain){item.gain=actx.createGain();actx.createMediaElementSource(item.el).connect(item.gain);item.gain.connect(master)}item.gain.gain.value=vol}
+function wire(item,vol){if(item.el.isImg)return;if(!item.gain){item.gain=actx.createGain();actx.createMediaElementSource(item.el).connect(item.gain);item.gain.connect(master)}item.gain.gain.value=vol}
 
 function once(el,ev,ms=8000){return new Promise((ok,no)=>{const t=setTimeout(()=>done(no,new Error('timeout')),ms);const y=()=>done(ok),n=()=>done(no,new Error('media'));function done(f,v){clearTimeout(t);el.removeEventListener(ev,y);el.removeEventListener('error',n);f(v)}el.addEventListener(ev,y);el.addEventListener('error',n)})}
-async function seekEl(el,t){if(Math.abs(el.currentTime-t)<0.02&&!el.seeking&&el.readyState>=2)return;const p=once(el,'seeked');el.currentTime=t;await p}
+async function seekEl(el,t){if(el.isImg){el.currentTime=t;return}if(Math.abs(el.currentTime-t)<0.02&&!el.seeking&&el.readyState>=2)return;const p=once(el,'seeked');el.currentTime=t;await p}
+function makeImage(url){
+ const img=new Image();img.src=url;let base=0,since=null;
+ return{isImg:true,img,readyState:4,seeking:false,ended:false,playbackRate:1,muted:false,
+  get videoWidth(){return img.naturalWidth},get videoHeight(){return img.naturalHeight},
+  get currentTime(){return since===null?base:base+(performance.now()-since)/1000},set currentTime(t){base=t;if(since!==null)since=performance.now()},
+  play(){if(since===null)since=performance.now();return Promise.resolve()},pause(){base=this.currentTime;since=null}};
+}
+const makeMedia=c=>c.type==='img'?makeImage(c.url):makeVideo(c.url);
 function makeVideo(url){const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=url;return v}
 
 /* الرسم: نفس الدالة للمعاينة والتصدير */
@@ -140,10 +180,20 @@ function applyFilter(f){
  for(const [mode,color,alpha] of looks[f]||[]){g.save();g.globalCompositeOperation=mode;g.globalAlpha=alpha;g.fillStyle=color;g.fillRect(0,0,canvas.width,canvas.height);g.restore()}
 }
 function wrap(s,max){const out=[];let line='';for(const w of s.split(/\s+/)){const t=line?line+' '+w:w;if(line&&g.measureText(t).width>max){out.push(line);line=w}else line=t}out.push(line);return out}
+let stickers=[],stkSel=null;const logos={};
+function stickerBox(x){const W=canvas.width,H=canvas.height,w=Math.min(W,H)*x.size;let h=w;const im=logos[x.fid];if(im)h=w*im.naturalHeight/im.naturalWidth;return{cx:x.x*W,cy:x.y*H,w,h}}
+function drawStickers(t){
+ for(const x of stickers){if(t<x.from||t>=x.to)continue;const{cx,cy,w,h}=stickerBox(x);g.save();g.globalAlpha=x.alpha;
+  if(x.type==='emoji'){g.font=Math.round(w)+'px system-ui,"Apple Color Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(x.ch,cx,cy)}else if(logos[x.fid])g.drawImage(logos[x.fid],cx-w/2,cy-h/2,w,h);
+  g.restore()}
+}
+const textBounds=new WeakMap();
 function drawTexts(t){
  const W=canvas.width,H=canvas.height;
  for(const x of texts){if(t<x.from||t>=x.to)continue;const px=Math.round(Math.min(W,H)*x.size);g.save();g.font='bold '+px+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.direction=/[؀-ۿ]/.test(x.text)?'rtl':'ltr';g.lineJoin='round';g.lineWidth=px*.18;g.strokeStyle='rgba(0,0,0,.75)';g.fillStyle=x.color;
- const lines=wrap(x.text,W*.9);lines.forEach((l,i)=>{const y=H*x.pos+(i-(lines.length-1)/2)*px*1.3;g.strokeText(l,W/2,y,W*.95);g.fillText(l,W/2,y,W*.95)});g.restore()}
+ const k=Math.min(1,(t-x.from)/.4),cy=H*x.pos,cx=W*(x.x??.5);if(x.anim==='fade')g.globalAlpha=k;if(x.anim==='rise'){g.globalAlpha=k;g.translate(0,(1-k)*px*1.5)}if(x.anim==='pop'){const z=k<.7?.4+k:1.1-(k-.7)/3;g.translate(cx,cy);g.scale(z,z);g.translate(-cx,-cy)}
+ const lines=wrap(x.text,W*.9);textBounds.set(x,{cx,cy,w:Math.min(W*.96,Math.max(...lines.map(l=>g.measureText(l).width))+px),h:lines.length*px*1.3+px*.3});if(x.box){const bw=Math.min(W*.96,Math.max(...lines.map(l=>g.measureText(l).width))+px),bh=lines.length*px*1.3+px*.3;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(cx-bw/2,cy-bh/2,bw,bh);g.fillStyle=x.color}
+ lines.forEach((l,i)=>{const y=cy+(i-(lines.length-1)/2)*px*1.3;g.strokeText(l,cx,y,W*.95);g.fillText(l,cx,y,W*.95)});g.restore()}
 }
 function render(){
  const W=canvas.width,H=canvas.height;g.fillStyle='#000';g.fillRect(0,0,W,H);
@@ -160,10 +210,10 @@ function render(){
  if(v.readyState>=2){
   g.save();g.globalAlpha=alpha;
   if(c.tr==='slide'&&k<1){g.fillStyle='#000';g.fillRect(dx,0,W,H)}
-  cover(v,v.videoWidth,v.videoHeight,dx,zoom);g.restore();
+  cover(v.img||v,v.videoWidth,v.videoHeight,dx,zoom);g.restore();
   applyFilter(c.filter);
  }
- drawTexts(T);
+ drawStickers(T);drawTexts(T);
 }
 function snapshot(){prev.width=canvas.width;prev.height=canvas.height;prev.getContext('2d').drawImage(canvas,0,0);hasPrev=true}
 
@@ -180,47 +230,76 @@ async function show(t){
   const{i,c,local}=locate(at);
   try{
    if(i>0&&c.tr!=='none'&&local<TR){const p=clips[i-1];await seekEl(p.el,Math.max(p.in,p.out-.05));hasPrev=false;const keep=T;T=offset(i)-.01;render();snapshot();T=keep}
-   await seekEl(c.el,Math.min(c.in+local,c.out-.02));
+   await seekEl(c.el,Math.min(c.in+local*c.speed,c.out-.02));
   }catch(e){say(L('تعذر عرض هذا المقطع.'))}
   render();
  }
  showing=false;
 }
 
-function pause(){run++;playing=false;cancelAnimationFrame(raf);wake_?.();clips.forEach(c=>c.el.pause());if(music)music.el.pause();ui()}
+let voices=[],recording=false;const buffers={},live=new Map();let voiceGain=null;
+function stopVoices(){for(const n of live.values()){try{n.stop()}catch{}n.disconnect()}live.clear()}
+function syncVoices(){
+ if(recording)return;
+ for(const v of voices){const inside=T>=v.from&&T<v.from+v.dur;
+  if(inside&&!live.has(v)&&buffers[v.fid]){const n=actx.createBufferSource();n.buffer=buffers[v.fid];n.connect(voiceGain);const at=T-v.from;if(at<n.buffer.duration){n.start(0,at);live.set(v,n)}}
+  else if(!inside&&live.has(v)){try{live.get(v).stop()}catch{}live.delete(v)}}
+}
+function pause(){stopVoices();run++;playing=false;cancelAnimationFrame(raf);wake_?.();clips.forEach(c=>c.el.pause());if(music)music.el.pause();ui()}
 
 /* تشغيل المقاطع بالتتابع. hooks يستخدمها التصدير */
 async function playFrom(start,hooks={}){
  pause();ensureAudio();const id=++run;playing=true;ui();
- clips.forEach(c=>wire(c,c.vol));if(music)wire(music,+$('musicVol').value);
+ clips.forEach(c=>wire(c,c.vol));if(!voiceGain){voiceGain=actx.createGain();voiceGain.connect(master)}voiceGain.gain.value=+$('voiceVol').value;if(music)wire(music,+$('musicVol').value);
  /* فتح الإذن بالتشغيل داخل ضغطة المستخدم (مطلوب على iOS) */
  const unlock=[...clips,...(music?[music]:[])].map(x=>{const p=x.el.play();x.el.pause();return p&&p.catch(()=>{})});
  await Promise.all(unlock);
  let{i,local}=locate(start);hasPrev=false;
  for(;i<clips.length&&id===run;i++,local=0){
   const c=clips[i],v=c.el,base=offset(i);
-  hooks.hold?.();if(music)music.el.pause();
-  await seekEl(v,c.in+local);if(id!==run)return false;
+  hooks.hold?.();stopVoices();if(music)music.el.pause();
+  await seekEl(v,c.in+local*c.speed);v.playbackRate=c.speed;if(id!==run)return false;
   await v.play();if(id!==run){v.pause();return false}
   if(music&&music.el.duration){const m=(base+local)%music.el.duration;if(Math.abs(music.el.currentTime-m)>.3)music.el.currentTime=m;music.el.loop=true;music.el.play().catch(()=>{})}
   hooks.go?.();
-  await new Promise(done=>{wake_=done;let last=-1e9,shown=0;const tick=(now=performance.now())=>{if(id!==run)return done();const end=v.ended||v.currentTime>=c.out;if(end||now-last>=29){last=now;T=base+Math.max(0,Math.min(v.currentTime-c.in,len(c)));render();hooks.frame?.();if(now-shown>=200){shown=now;ui()}}if(end)return done();raf=requestAnimationFrame(tick)};tick()});
+  await new Promise(done=>{wake_=done;let last=-1e9,shown=0;const tick=(now=performance.now())=>{if(id!==run)return done();const end=v.ended||v.currentTime>=c.out;if(end||now-last>=29){last=now;T=base+Math.max(0,Math.min((v.currentTime-c.in)/c.speed,len(c)));render();syncVoices();hooks.frame?.();if(now-shown>=200){shown=now;ui()}}if(end)return done();raf=requestAnimationFrame(tick)};tick()});
   if(id!==run)return false;
-  v.pause();snapshot();
+  v.pause();stopVoices();snapshot();
  }
  if(id!==run)return false;
- if(music)music.el.pause();playing=false;T=total();ui();return true;
+ stopVoices();if(music)music.el.pause();playing=false;T=total();ui();return true;
 }
 $('play').onclick=()=>{if(playing){pause();return}playFrom(T>=total()-.05?0:T).catch(e=>{pause();say(L('تعذر التشغيل، اضغط مرة أخرى.'));console.error(e)})};
 $('seek').oninput=e=>{const t=+e.target.value;pause();show(t)};
 
 /* المقاطع */
+function handle(c,side,left){
+ const h=document.createElement('div');h.className='handle';h.dataset.side=side;h.style.left=left+'px';h.textContent=side==='in'?'⟨':'⟩';
+ h.onpointerdown=e=>{
+  if(busy||job)return;e.preventDefault();pause();record();h.setPointerCapture(e.pointerId);
+  const x0=e.clientX,v0=c[side],el=$('tracks').querySelector('.clip[aria-pressed=true]'),L0=parseFloat(el.style.left),W0=parseFloat(el.style.width);
+  const preview=()=>{const W=canvas.width,H=canvas.height;g.fillStyle='#000';g.fillRect(0,0,W,H);cover(c.el.img||c.el,c.el.videoWidth,c.el.videoHeight,0,1);applyFilter(c.filter)};
+  h.onpointermove=m=>{
+   const dv=(m.clientX-x0)/PPS*c.speed;
+   c[side]=side==='in'?Math.max(0,Math.min(v0+dv,c.out-MIN)):Math.min(c.dur,Math.max(v0+dv,c.in+MIN));
+   const shift=(c[side]-v0)/c.speed*PPS,w=len(c)*PPS;el.style.width=w+'px';
+   if(side==='in'){el.style.left=(L0+shift)+'px';h.style.left=(L0+shift)+'px'}else h.style.left=(L0+W0+shift-22)+'px';
+   el.textContent=len(c).toFixed(1)+L(' ث');
+   const at=side==='in'?c.in:Math.max(c.in,c.out-.05);if(!c.el.isImg){c.el.onseeked=preview;c.el.currentTime=at}else preview();
+  };
+  h.onpointerup=h.onpointercancel=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;c.el.onseeked=null;userAt=-1e9;select(c);const o=offset(clips.indexOf(c));changed(side==='in'?o:o+len(c)-.03)};
+ };
+ return h;
+}
 function drawStrip(){
  const d=total(),pad=tl.clientWidth/2,box=$('tracks');box.style.width=(d*PPS+pad*2)+'px';
  const block=(cls,from,to,label,click)=>{const b=document.createElement('button');b.className=cls;b.style.left=(pad+from*PPS)+'px';b.style.width=Math.max(8,(to-from)*PPS)+'px';b.textContent=label;b.onclick=()=>{userAt=-1e9;pause();click()};return b};
  const items=[];
  for(let t=0;t<=d;t+=Math.max(1,Math.ceil(d/300))){const m=document.createElement('span');m.className='tick';m.style.left=(pad+t*PPS)+'px';m.textContent=fmt(t);items.push(m)}
  clips.forEach((c,i)=>{const o=offset(i),b=block('clip',o,o+len(c),(i+1)+' • '+len(c).toFixed(1)+L(' ث'),()=>{select(c);show(offset(clips.indexOf(c))+Math.min(c.tr==='none'?0:TR,len(c)/2))});b.style.backgroundImage='url('+c.thumb+')';b.setAttribute('aria-pressed',c===sel);items.push(b)});
+ if(sel&&clips.includes(sel)){const o=offset(clips.indexOf(sel));items.push(handle(sel,'in',pad+o*PPS),handle(sel,'out',pad+(o+len(sel))*PPS-22))}
+ for(const x of stickers)if(x.from<d)items.push(block('stk',x.from,Math.min(x.to,d),x.type==='emoji'?x.ch:'🏷️',()=>{stkSel=x;listStickers();document.querySelector('[data-tab=stickers]').click();show(x.from)}));
+ for(const v of voices)if(v.from<d)items.push(block('voc',v.from,Math.min(v.from+v.dur,d),'🎙️',()=>{document.querySelector('[data-tab=sound]').click();show(v.from)}));
  for(const x of texts)if(x.from<d)items.push(block('txt',x.from,Math.min(x.to,d),'🔤 '+x.text,()=>show(x.from)));
  if(music&&d)items.push(block('mus',0,d,'🎵 '+$('musicName').textContent,()=>document.querySelector('[data-tab=sound]').click()));
  box.replaceChildren(...items);syncTl();
@@ -228,11 +307,12 @@ function drawStrip(){
 addEventListener('resize',drawStrip);
 function select(c){
  sel=c;$('clipTools').hidden=!c;
- if(c){$('clipIn').max=$('clipOut').max=c.dur;$('clipIn').value=c.in;$('clipOut').value=c.out;$('inText').textContent=c.in.toFixed(1);$('outText').textContent=c.out.toFixed(1);$('clipVol').value=c.vol;$('filter').value=c.filter;$('transition').value=c.tr}
- for(const id of ['clipVol','filter','transition'])$(id).disabled=!c;
+ if(c){$('clipIn').max=$('clipOut').max=c.dur;$('clipIn').value=c.in;$('clipOut').value=c.out;$('inText').textContent=c.in.toFixed(1);$('outText').textContent=c.out.toFixed(1);$('clipVol').value=c.vol;$('speed').value=c.speed;$('filter').value=c.filter;$('transition').value=c.tr}
+ $('speed').disabled=!c||c.type==='img';$('clipVol').disabled=!c||c.type==='img';
+ for(const id of ['filter','transition'])$(id).disabled=!c;
  drawStrip();
 }
-function changed(t=T){$('result').hidden=true;drawStrip();show(Math.min(t,total()))}
+function changed(t=T){scheduleSave();$('result').hidden=true;drawStrip();show(Math.min(t,total()))}
 
 $('videos').onchange=async e=>{
  const files=[...e.target.files];e.target.value='';pause();
@@ -245,14 +325,14 @@ $('videos').onchange=async e=>{
    el.muted=true;try{await el.play();el.pause()}catch{}el.muted=false;
    await seekEl(el,Math.min(.1,el.duration/2));
    const t=document.createElement('canvas');t.width=160;t.height=90;t.getContext('2d').drawImage(el,0,0,160,90);
-   const c={el,url,dur:el.duration,in:0,out:el.duration,vol:1,filter:'none',tr:'none',thumb:t.toDataURL('image/jpeg',.7)};
-   clips.push(c);select(c);say('');
+   const c={el,url,dur:el.duration,in:0,out:el.duration,vol:1,speed:1,filter:'none',tr:'none',thumb:t.toDataURL('image/jpeg',.7)};
+   c.fid=newId();record();clips.push(c);select(c);say('');storeFile(c.fid,f);
   }catch(err){console.error(err);URL.revokeObjectURL(url);say(L('تعذر فتح الملف: ')+f.name+L(' (السبب: ')+err.message+L('، الرمز: ')+(el.error?el.error.code:'-')+L('، العنوان: ')+location.protocol+')')}
  }
  if(sel)changed(offset(clips.indexOf(sel)));
 };
 function trim(which,val){
- if(!sel)return;pause();
+ if(!sel)return;pause();record(which+clips.indexOf(sel));
  if(which==='in')sel.in=Math.max(0,Math.min(val,sel.out-MIN));else sel.out=Math.min(sel.dur,Math.max(val,sel.in+MIN));
  select(sel);const o=offset(clips.indexOf(sel));changed(which==='in'?o:o+len(sel)-.03);
 }
@@ -261,35 +341,241 @@ $('clipOut').oninput=e=>trim('out',+e.target.value);
 $('split').onclick=async()=>{
  pause();if(!clips.length)return;const{i,c,local}=locate(T);
  if(local<MIN||len(c)-local<MIN){say(L('حرّك الشريط إلى داخل المقطع ثم اقسم.'));return}
- const el=makeVideo(c.url),meta=once(el,'loadedmetadata');el.load();await meta;
- const second={...c,el,gain:null,in:c.in+local,tr:'none'};c.out=second.in;clips.splice(i+1,0,second);select(second);changed();say(L('تم التقسيم ✂️'));
+ const el=makeMedia(c);if(el.isImg)await el.img.decode();else{const meta=once(el,'loadedmetadata');el.load();await meta}
+ record();const second={...c,el,gain:null,in:c.in+local*c.speed,tr:'none'};c.out=second.in;clips.splice(i+1,0,second);select(second);changed();say(L('تم التقسيم ✂️'));
 };
-function move(step){if(!sel)return;pause();const i=clips.indexOf(sel),j=i+step;if(j<0||j>=clips.length)return;[clips[i],clips[j]]=[clips[j],clips[i]];changed(offset(j))}
+function move(step){if(!sel)return;pause();const i=clips.indexOf(sel),j=i+step;if(j<0||j>=clips.length)return;record();[clips[i],clips[j]]=[clips[j],clips[i]];changed(offset(j))}
 $('earlier').onclick=()=>move(-1);$('later').onclick=()=>move(1);
-$('remove').onclick=()=>{if(!sel)return;pause();const i=clips.indexOf(sel),[c]=clips.splice(i,1);c.gain?.disconnect();if(!clips.some(x=>x.url===c.url))URL.revokeObjectURL(c.url);select(clips[Math.min(i,clips.length-1)]||null);changed(0)};
-$('ratio').onchange=e=>{pause();[canvas.width,canvas.height]=e.target.value.split('x').map(Number);hasPrev=false;changed()};
-$('filter').onchange=e=>{pause();sel.filter=e.target.value;changed(offset(clips.indexOf(sel))+Math.min(TR,len(sel)/2))};
-$('transition').onchange=e=>{sel.tr=e.target.value;$('result').hidden=true;playFrom(Math.max(0,offset(clips.indexOf(sel))-1)).catch(()=>pause())};
-$('clipVol').oninput=e=>{if(!sel)return;sel.vol=+e.target.value;if(sel.gain)sel.gain.gain.value=sel.vol;$('result').hidden=true};
+$('remove').onclick=()=>{if(!sel)return;pause();record();const i=clips.indexOf(sel);clips.splice(i,1);select(clips[Math.min(i,clips.length-1)]||null);changed(0)};
+$('ratio').onchange=e=>{pause();record(null,ratioNow);ratioNow=e.target.value;[canvas.width,canvas.height]=e.target.value.split('x').map(Number);hasPrev=false;changed()};
+$('filter').onchange=e=>{pause();record();sel.filter=e.target.value;changed(offset(clips.indexOf(sel))+Math.min(TR,len(sel)/2))};
+$('transition').onchange=e=>{record();sel.tr=e.target.value;$('result').hidden=true;scheduleSave();playFrom(Math.max(0,offset(clips.indexOf(sel))-1)).catch(()=>pause())};
+$('clipVol').oninput=e=>{if(!sel)return;record('vol'+clips.indexOf(sel));scheduleSave();sel.vol=+e.target.value;if(sel.gain)sel.gain.gain.value=sel.vol;$('result').hidden=true};
+
+/* السرعة */
+$('speed').onchange=e=>{if(!sel)return;pause();record();sel.speed=+e.target.value;changed(offset(clips.indexOf(sel)))};
+
+/* التراجع */
+const KEYS=['in','out','vol','speed','filter','tr'];
+const pick=c=>Object.fromEntries(KEYS.map(k=>[k,c[k]]));
+let history_=[],lastKey=null,lastAt=0,ratioNow=$('ratio').value;
+function setRatio(v){$('ratio').value=ratioNow=v;[canvas.width,canvas.height]=v.split('x').map(Number);hasPrev=false}
+/* key: يجمع حركات المؤشر المتتالية في خطوة واحدة */
+function record(key=null,ratio=ratioNow){
+ const now=Date.now(),same=key&&key===lastKey&&now-lastAt<1000;lastKey=key;lastAt=now;if(same)return;
+ history_.push({clips:clips.map(c=>({c,p:pick(c)})),texts:[...texts],stickers:[...stickers],voices:[...voices],ratio,sel});if(history_.length>40)history_.shift();$('undo').disabled=false;
+}
+$('undo').onclick=()=>{
+ const h=history_.pop();if(!h||busy)return;pause();lastKey=null;
+ clips=h.clips.map(({c,p})=>{Object.assign(c,p);if(c.gain)c.gain.gain.value=c.vol;return c});texts=[...h.texts];stickers=[...h.stickers];voices=[...h.voices];listVoices();fillForm(null);stkSel=null;listStickers();setRatio(h.ratio);
+ $('undo').disabled=!history_.length;select(clips.includes(h.sel)?h.sel:clips[0]||null);listTexts();changed();
+};
+
+/* الحفظ التلقائي داخل المتصفح (IndexedDB) */
+let db=null,canSave=false,saveTimer=null,fileWrites=new Map();
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const note=k=>$('saveState').textContent=L(k);
+const openDb=()=>new Promise((ok,no)=>{const r=indexedDB.open('laqta',1);r.onupgradeneeded=()=>{r.result.createObjectStore('files');r.result.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(store,mode,fn)=>new Promise((ok,no)=>{const t=db.transaction(store,mode),r=fn(t.objectStore(store));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||new Error('abort'))});
+function storeFile(id,file){if(db)fileWrites.set(id,tx('files','readwrite',s=>s.put(file,id)).then(()=>true,()=>false))}
+function scheduleSave(){if(!canSave)return;clearTimeout(saveTimer);note('جارٍ الحفظ...');saveTimer=setTimeout(saveNow,600)}
+async function saveNow(){
+ clearTimeout(saveTimer);if(!canSave)return;
+ const data={clips:clips.map(c=>({...pick(c),type:c.type,fid:c.fid,dur:c.dur,thumb:c.thumb})),texts,stickers,voices,voiceVol:+$('voiceVol').value,ratio:ratioNow,music:music?{fid:music.fid,name:music.name}:null,musicVol:+$('musicVol').value};
+ try{
+  const used=[...data.clips,...data.stickers.filter(x=>x.fid),...data.voices,...(data.music?[data.music]:[])].map(x=>x.fid);
+  for(const id of used)if(fileWrites.has(id)&&!await fileWrites.get(id))throw new Error('file');
+  await tx('meta','readwrite',s=>s.put(data,'project'));note('💾 تم حفظ المشروع على هذا الجهاز');
+ }catch(e){console.error(e);note('⚠️ تعذر حفظ المشروع. لا تغلق الصفحة قبل التصدير.')}
+}
+async function openMedia(c){
+ if(c.el.isImg){await c.el.img.decode();return}
+ const el=c.el,meta=once(el,'loadedmetadata',20000);el.load();await meta;
+ el.muted=true;try{await el.play();el.pause()}catch{}el.muted=false;
+}
+async function restore(){
+ busy=true;lock(true);$('progress').hidden=$('cancel').hidden=true;$('export').hidden=false;
+ try{
+  db=await openDb();const data=await tx('meta','readonly',s=>s.get('project'));
+  if(data){
+   note('جارٍ استعادة مشروعك...');const urls={},loaded=[];
+   const urlFor=async id=>{if(!urls[id]){const blob=await tx('files','readonly',s=>s.get(id));if(!blob)throw new Error('missing');urls[id]=URL.createObjectURL(blob)}return urls[id]};
+   for(const x of data.clips){const url=await urlFor(x.fid),c={...x,url};c.el=makeMedia(c);await openMedia(c);loaded.push(c)}
+   const savedStickers=data.stickers||[];for(const x of savedStickers)if(x.fid&&!logos[x.fid]){const im=new Image();im.src=await urlFor(x.fid);await im.decode();logos[x.fid]=im}
+   for(const v of data.voices||[])if(!buffers[v.fid]){const blob=await tx('files','readonly',s=>s.get(v.fid));if(!blob)throw new Error('missing');buffers[v.fid]=await decode(blob)}
+   clips=loaded;texts=data.texts;stickers=savedStickers;voices=data.voices||[];$('voiceVol').value=data.voiceVol??1;setRatio(data.ratio);$('musicVol').value=data.musicVol;
+   if(data.music){const url=await urlFor(data.music.fid),el=new Audio(url);el.preload='auto';el.load();music={el,url,...data.music};$('musicName').textContent=music.name;$('noMusic').hidden=false}
+  }
+  /* حذف الملفات التي لم يعد المشروع يستعملها */
+  const used=new Set(data?[...data.clips.map(c=>c.fid),...(data.stickers||[]).map(x=>x.fid),...(data.voices||[]).map(x=>x.fid),data.music?.fid]:[]);
+  for(const id of await tx('files','readonly',s=>s.getAllKeys()))if(!used.has(id))await tx('files','readwrite',s=>s.delete(id));
+  canSave=true;note(data?'✅ تمت استعادة مشروعك':'💾 الحفظ التلقائي مفعّل');
+  navigator.storage?.persist?.().catch(()=>{});
+ }catch(e){console.error(e);note('⚠️ تعذر استعادة المشروع أو تفعيل الحفظ. أعد تحميل الصفحة، أو اضغط «مشروع جديد».')}
+ busy=false;lock(false);select(clips[0]||null);listTexts();listStickers();listVoices();drawStrip();if(clips.length)say('');show(0);
+}
+$('newProject').onclick=async()=>{
+ if(busy||job||!confirm(L('بدء مشروع جديد؟ سيُحذف المشروع الحالي نهائياً.')))return;
+ pause();clearTimeout(saveTimer);canSave=false;
+ aiCancel();clips=[];texts=[];stickers=[];voices=[];fillForm(null);listVoices();stkSel=null;listStickers();history_=[];$('undo').disabled=true;dropMusic();$('result').hidden=true;select(null);listTexts();show(0);say(L('أضف فيديو لتبدأ ✨'));
+ try{if(!db)db=await openDb();await tx('meta','readwrite',s=>s.clear());await tx('files','readwrite',s=>s.clear());fileWrites.clear();canSave=true;note('💾 الحفظ التلقائي مفعّل')}catch{note('⚠️ تعذر حفظ المشروع. لا تغلق الصفحة قبل التصدير.')}
+};
 
 /* النصوص */
-function listTexts(){$('textList').replaceChildren(...texts.map(x=>{const r=document.createElement('div');r.className='row';const s=document.createElement('button');s.textContent=x.text+' ('+fmt(x.from)+' - '+fmt(x.to)+')';s.onclick=()=>{pause();show(x.from)};const d=document.createElement('button');d.className='fit';d.textContent='🗑️';d.setAttribute('aria-label',L('حذف النص'));d.onclick=()=>{pause();texts=texts.filter(y=>y!==x);listTexts();changed()};r.append(s,d);return r}))}
+let txtSel=null,posTouched=false;
+function fillForm(x){
+ txtSel=x;posTouched=false;
+ if(x){$('newText').value=x.text;$('textColor').value=x.color;$('textSize').value=String(x.size);if($('textSize').selectedIndex<0)$('textSize').value='0.045';$('textDur').value=+(Math.min(x.to,total())-x.from).toFixed(1);$('textAnim').value=x.anim||'none';$('textBox').value=x.box?'1':'';$('textPos').value=String(x.pos);if($('textPos').selectedIndex<0)$('textPos').value='0.5'}else $('newText').value='';
+ $('addText').textContent=L(x?'حفظ التعديل':'إضافة النص');$('cancelEdit').hidden=!x;
+}
+function listTexts(){
+ if(txtSel&&!texts.includes(txtSel))fillForm(null);
+ canvasMode();
+ $('textList').replaceChildren(...texts.map(x=>{const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.textContent='✏️ '+x.text+' ('+fmt(x.from)+' - '+fmt(Math.min(x.to,total()))+')';if(x===txtSel)b.style.borderColor='var(--a)';b.onclick=()=>{pause();fillForm(x);listTexts();show(Math.min(x.from+.45,x.to-.05))};const d=document.createElement('button');d.className='fit';d.textContent='🗑️';d.setAttribute('aria-label',L('حذف النص'));d.onclick=()=>{pause();record();texts=texts.filter(y=>y!==x);listTexts();changed()};r.append(b,d);return r}))
+}
+$('textPos').onchange=()=>posTouched=true;
+$('cancelEdit').onclick=()=>{fillForm(null);listTexts()};
 $('addText').onclick=()=>{
  const text=$('newText').value.trim();if(!text){say(L('اكتب النص أولاً.'));return}if(!clips.length){say(L('أضف فيديو أولاً.'));return}
- pause();const from=T>=total()-.1?0:T;texts.push({text,from,to:from+Math.max(.5,+$('textDur').value||3),pos:+$('textPos').value,color:$('textColor').value,size:+$('textSize').value});
- $('newText').value='';listTexts();changed(from);say(L('أضيف النص ✅'));
+ pause();record();
+ const form={text,color:$('textColor').value,size:+$('textSize').value,anim:$('textAnim').value,box:!!$('textBox').value},dur=Math.max(.5,+$('textDur').value||3);
+ let at,message;
+ if(txtSel){const old=txtSel,next={...old,...form,auto:false,to:old.from+dur};if(posTouched){next.pos=+$('textPos').value;next.x=.5}texts=texts.map(y=>y===old?next:y);at=Math.min(old.from+.45,next.to-.05);message='تم تعديل النص ✅'}
+ else{const from=T>=total()-.1?0:T;texts=[...texts,{...form,pos:+$('textPos').value,x:.5,from,to:from+dur}];at=from;message='أضيف النص ✅'}
+ fillForm(null);listTexts();changed(at);say(L(message));
 };
+
+/* الصور */
+$('images').onchange=async e=>{
+ const files=[...e.target.files];e.target.value='';pause();
+ for(const f of files){
+  const url=URL.createObjectURL(f),el=makeImage(url);
+  try{await el.img.decode();
+   const t=document.createElement('canvas');t.width=160;t.height=90;t.getContext('2d').drawImage(el.img,0,0,160,90);
+   const c={type:'img',el,url,dur:60,in:0,out:3,vol:1,speed:1,filter:'none',tr:'none',thumb:t.toDataURL('image/jpeg',.7),fid:newId()};
+   record();clips.push(c);select(c);say('');storeFile(c.fid,f);
+  }catch(err){console.error(err);URL.revokeObjectURL(url);say(L('تعذر فتح الملف: ')+f.name)}
+ }
+ if(sel)changed(offset(clips.indexOf(sel)));
+};
+
+/* الملصقات والشعارات: كل تعديل ينشئ نسخة جديدة ليعمل التراجع */
+function editSticker(patch,key){if(!stkSel)return;pause();record(key);const next={...stkSel,...patch};stickers=stickers.map(x=>x===stkSel?next:x);stkSel=next;listStickers();changed()}
+function canvasMode(){canvas.classList.toggle('drag',(!$('tab-stickers').hidden&&stickers.length>0)||(!$('tab-texts').hidden&&texts.length>0))}
+function listStickers(){
+ canvasMode();
+ if(stkSel){$('stkSize').value=stkSel.size;$('stkAlpha').value=stkSel.alpha}
+ for(const id of ['stkSize','stkAlpha','stkAll','stkHere'])$(id).disabled=!stkSel;
+ $('stkList').replaceChildren(...stickers.map((x,i)=>{const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.textContent=(x.type==='emoji'?x.ch:'🏷️')+' '+(i+1);b.setAttribute('aria-pressed',x===stkSel);if(x===stkSel)b.style.borderColor='var(--a)';b.onclick=()=>{pause();stkSel=x;listStickers();show(Math.max(x.from,Math.min(T,x.to-.05)))};const d=document.createElement('button');d.className='fit';d.textContent='🗑️';d.setAttribute('aria-label',L('حذف'));d.onclick=()=>{pause();record();stickers=stickers.filter(y=>y!==x);if(stkSel===x)stkSel=null;listStickers();changed()};r.append(b,d);return r}));
+}
+function addSticker(props){
+ if(!clips.length){say(L('أضف فيديو أولاً.'));return}
+ pause();record();const from=T>=total()-.1?0:T;
+ stkSel={from,to:from+3,x:.5,y:.4,size:.25,alpha:1,...props};stickers=[...stickers,stkSel];listStickers();changed(from);
+}
+$('emojis').replaceChildren(...['😀','😂','😍','🔥','❤️','👍','🎉','⭐','👇','✅','😮','🎵'].map(ch=>{const b=document.createElement('button');b.textContent=ch;b.style.flex='1 0 14%';b.onclick=()=>addSticker({type:'emoji',ch});return b}));
+$('logoFile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;if(!clips.length){say(L('أضف فيديو أولاً.'));return}
+ const fid=newId(),im=new Image();im.src=URL.createObjectURL(f);
+ try{await im.decode()}catch{say(L('تعذر فتح الملف: ')+f.name);return}
+ logos[fid]=im;storeFile(fid,f);addSticker({type:'logo',fid,x:.82,y:.1,size:.22,from:0,to:1e9});
+};
+$('stkSize').oninput=e=>editSticker({size:+e.target.value},'ssize');
+$('stkAlpha').oninput=e=>editSticker({alpha:+e.target.value},'salpha');
+$('stkAll').onclick=()=>editSticker({from:0,to:1e9});
+$('stkHere').onclick=()=>{const from=T>=total()-.1?0:T;editSticker({from,to:from+3})};
+let dragging=null;
+const point=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
+canvas.onpointerdown=e=>{
+ if(job||busy||recording)return;const onText=!$('tab-texts').hidden;if(!onText&&$('tab-stickers').hidden)return;
+ const p=point(e),px=p.x*canvas.width,py=p.y*canvas.height,boxOf=x=>onText?textBounds.get(x):stickerBox(x);
+ const hit=[...(onText?texts:stickers)].reverse().find(x=>{if(T<x.from||T>=x.to)return false;const b=boxOf(x);return b&&Math.abs(px-b.cx)<=Math.max(b.w/2,30)&&Math.abs(py-b.cy)<=Math.max(b.h/2,30)});
+ if(!hit)return;pause();record();canvas.setPointerCapture(e.pointerId);const item={...hit},ky=onText?'pos':'y';
+ if(onText){item.x=hit.x??.5;texts=texts.map(x=>x===hit?item:x);if(txtSel===hit)txtSel=item}else{stkSel=item;stickers=stickers.map(x=>x===hit?item:x)}
+ dragging={item,ky,dx:item.x-p.x,dy:item[ky]-p.y};render();
+};
+canvas.onpointermove=e=>{if(!dragging)return;const p=point(e),{item,ky,dx,dy}=dragging;item.x=Math.max(0,Math.min(1,p.x+dx));item[ky]=Math.max(0,Math.min(1,p.y+dy));render()};
+canvas.onpointerup=canvas.onpointercancel=()=>{if(!dragging)return;dragging=null;listTexts();listStickers();drawStrip();scheduleSave();$('result').hidden=true};
+
+/* الترجمة التلقائية: نموذج Whisper داخل Web Worker حتى لا تتجمد الواجهة */
+let AI_LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+const WORKER=`let asr;
+onmessage=async e=>{const{lib,parts,language}=e.data;try{
+ if(!asr){const{pipeline}=await import(lib);asr=await pipeline('automatic-speech-recognition','onnx-community/whisper-base',{dtype:'q8',device:'wasm',progress_callback:p=>{if(p.status==='progress')postMessage({load:Math.round(p.progress),file:p.file})}})}
+ const out=[];for(let i=0;i<parts.length;i++){postMessage({work:i+1,of:parts.length});const r=await asr(parts[i].audio,{language,task:'transcribe',return_timestamps:true,chunk_length_s:30,stride_length_s:5});out.push(r.chunks||[])}
+ postMessage({done:out})}catch(err){postMessage({error:String(err&&err.message||err)})}};`;
+let ai=null;
+const aiSay=t=>$('aiStatus').textContent=t;
+function aiCancel(){if(!ai)return;ai.worker?.terminate();ai=null;$('aiRun').disabled=false;$('aiStop').hidden=true;aiSay('')}
+$('aiStop').onclick=aiCancel;
+async function audioOf(c,ctx){
+ const buf=await ctx.decodeAudioData(await(await fetch(c.url)).arrayBuffer());
+ const a=Math.floor(c.in*buf.sampleRate),b=Math.min(buf.length,Math.ceil(c.out*buf.sampleRate)),mono=new Float32Array(Math.max(0,b-a));
+ for(let ch=0;ch<buf.numberOfChannels;ch++){const d=buf.getChannelData(ch);for(let i=0;i<mono.length;i++)mono[i]+=d[a+i]/buf.numberOfChannels}
+ return mono;
+}
+$('aiRun').onclick=async()=>{
+ if(!clips.some(c=>c.type!=='img')){aiSay(L('أضف فيديو أولاً.'));return}
+ if(total()>180){aiSay(L('الترجمة التلقائية متاحة حالياً للفيديوهات حتى 3 دقائق.'));return}
+ pause();const me=ai={};$('aiRun').disabled=true;$('aiStop').hidden=false;aiSay(L('جارٍ استخراج الصوت...'));
+ const signature=()=>JSON.stringify(clips.map(c=>[c.fid,c.in,c.out,c.speed])),before=signature();
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext,ctx=new Ctx({sampleRate:16000}),parts=[];
+  try{for(const c of [...clips])if(c.type!=='img'){try{const audio=await audioOf(c,ctx);if(audio.length>1600)parts.push({c,audio})}catch(e){console.warn(e)}}}finally{ctx.close()}
+  if(ai!==me)return;if(!parts.length)throw new Error(L('تعذر قراءة الصوت من المقاطع.'));
+  const url=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}));me.worker=new Worker(url,{type:'module'});
+  const result=await new Promise((ok,no)=>{me.worker.onerror=e=>no(new Error(e.message||'worker'));me.worker.onmessage=({data})=>{if(data.load!==undefined)aiSay(L('جارٍ تنزيل نموذج الذكاء الاصطناعي: ')+data.load+'%');else if(data.work)aiSay(L('جارٍ تحليل الكلام: ')+data.work+' / '+data.of);else if(data.error)no(new Error(data.error));else ok(data.done)};
+   me.worker.postMessage({lib:AI_LIB,language:$('aiLang').value,parts:parts.map(p=>({audio:p.audio}))})});
+  if(ai!==me)return;
+  if(signature()!==before){aiCancel();aiSay(L('تغيرت المقاطع أثناء التحليل. أعد المحاولة.'));return}
+  const subs=[];
+  result.forEach((chunks,i)=>{const c=parts[i].c,base=offset(clips.indexOf(c));for(const k of chunks){const text=(k.text||'').trim(),a=k.timestamp?.[0]??0,b=k.timestamp?.[1]??a+3;const from=base+Math.min(len(c),a/c.speed),to=base+Math.min(len(c),b/c.speed);if(text&&to-from>.1)subs.push({text,from,to,pos:.86,color:'#ffffff',size:.05,anim:'none',box:true,auto:true})}});
+  if(subs.length){pause();record();texts=[...texts.filter(x=>!x.auto),...subs];listTexts();changed(subs[0].from)}
+  const message=subs.length?L('تمت إضافة الترجمة ✅ عدد الجمل: ')+subs.length:L('لم يُكتشف أي كلام.');aiCancel();aiSay(message);
+ }catch(err){console.error(err);if(ai===me){aiCancel();aiSay(L('تعذر إنشاء الترجمة: ')+err.message)}}
+};
+
+/* التعليق الصوتي */
+const decode=async blob=>{ensureAudio();return actx.decodeAudioData(await blob.arrayBuffer())};
+function listVoices(){$('voiceList').replaceChildren(...voices.map((v,i)=>{const r=document.createElement('div');r.className='row';const b=document.createElement('button');b.textContent='🎙️ '+(i+1)+' ('+fmt(v.from)+' • '+v.dur.toFixed(1)+L(' ث')+')';b.onclick=()=>{pause();show(v.from)};const d=document.createElement('button');d.className='fit';d.textContent='🗑️';d.setAttribute('aria-label',L('حذف'));d.onclick=()=>{pause();record();voices=voices.filter(y=>y!==v);listVoices();changed()};r.append(b,d);return r}))}
+function session(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch{}}
+let stopRec=null;
+$('record').onclick=async()=>{
+ if(recording||busy||job)return;if(!clips.length){say(L('أضف فيديو أولاً.'));return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){say(L('هذا المتصفح لا يدعم تسجيل الصوت.'));return}
+ pause();ensureAudio();const from=T>=total()-.3?0:T;let stream,rec;
+ recording=true;lock(true);$('progress').hidden=$('cancel').hidden=true;say(L('اسمح باستعمال الميكروفون...'));
+ try{
+  session('play-and-record');
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  if(!recording)return;
+  rec=new MediaRecorder(stream);const chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const stopped=new Promise((ok,no)=>{rec.onstop=ok;rec.onerror=()=>no(new Error('recorder'))});
+  let end=from,cancelled=false;stopRec=()=>{cancelled=true;pause()};
+  speaker.gain.value=0;$('recStop').hidden=false;say(L('🔴 جارٍ التسجيل... تكلم الآن'));
+  await playFrom(from,{hold:()=>rec.state==='recording'&&rec.pause(),go:()=>rec.state==='inactive'?rec.start():rec.state==='paused'&&rec.resume(),frame:()=>end=T});
+  if(!cancelled&&T>=total()-.05)end=total();
+  if(rec.state==='inactive')throw new Error('empty');
+  rec.stop();await stopped;
+  const blob=new Blob(chunks,{type:rec.mimeType});if(!blob.size||end-from<.3)throw new Error(L('التسجيل قصير جداً.'));
+  const fid=newId();buffers[fid]=await decode(blob);storeFile(fid,blob);
+  record();voices=[...voices,{fid,from,dur:Math.min(end-from,buffers[fid].duration)}];listVoices();$('result').hidden=true;say(L('تم حفظ التسجيل ✅ اضغط ▶ لسماعه'));scheduleSave();
+ }catch(e){console.error(e);say(e.name==='NotAllowedError'?L('لم يُسمح باستعمال الميكروفون. فعّل الإذن من إعدادات المتصفح.'):L('تعذر التسجيل: ')+e.message)}
+ finally{pause();if(rec&&rec.state!=='inactive')rec.stop();stream?.getTracks().forEach(t=>t.stop());session('playback');if(speaker)speaker.gain.value=1;recording=false;stopRec=null;$('recStop').hidden=true;lock(false);drawStrip();show(from)}
+};
+$('recStop').onclick=()=>stopRec?.();
+$('voiceVol').oninput=e=>{if(voiceGain)voiceGain.gain.value=+e.target.value;$('result').hidden=true;scheduleSave()};
 
 /* الموسيقى */
 function dropMusic(){if(!music)return;music.el.pause();music.gain?.disconnect();URL.revokeObjectURL(music.url);music=null;$('musicName').textContent=L('لا توجد موسيقى');$('noMusic').hidden=true}
-$('musicFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;pause();dropMusic();const url=URL.createObjectURL(f),el=new Audio(url);el.preload='auto';music={el,url,name:f.name};el.onerror=()=>{dropMusic();say(L('تعذر فتح ملف الصوت.'))};el.load();$('musicName').textContent=f.name;$('noMusic').hidden=false;$('result').hidden=true;drawStrip()};
-$('noMusic').onclick=()=>{pause();dropMusic();drawStrip();$('result').hidden=true};
-$('musicVol').oninput=e=>{if(music?.gain)music.gain.gain.value=+e.target.value;$('result').hidden=true};
+$('musicFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;pause();dropMusic();const url=URL.createObjectURL(f),el=new Audio(url);el.preload='auto';music={el,url,name:f.name,fid:newId()};storeFile(music.fid,f);scheduleSave();el.onerror=()=>{dropMusic();say(L('تعذر فتح ملف الصوت.'))};el.load();$('musicName').textContent=f.name;$('noMusic').hidden=false;$('result').hidden=true;drawStrip()};
+$('noMusic').onclick=()=>{pause();dropMusic();scheduleSave();drawStrip();$('result').hidden=true};
+$('musicVol').oninput=e=>{scheduleSave();if(music?.gain)music.gain.gain.value=+e.target.value;$('result').hidden=true};
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-selected',x===b);$('tab-'+x.dataset.tab).hidden=x!==b}));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-selected',x===b);$('tab-'+x.dataset.tab).hidden=x!==b})||listStickers());
 
 /* التصدير */
-function lock(on){tl.inert=on;$('workspace').inert=on;$('workspace').style.opacity=on?.35:1;$('play').hidden=$('seek').disabled=on;$('export').hidden=on;$('progress').hidden=$('cancel').hidden=!on}
+function lock(on){if(on)canvas.classList.remove('drag');tl.inert=on;$('undo').parentElement.inert=on;$('workspace').inert=on;$('workspace').style.opacity=on?.35:1;$('play').hidden=$('seek').disabled=on;$('export').hidden=on;$('progress').hidden=$('cancel').hidden=!on}
 $('export').onclick=async()=>{
  const type=window.MediaRecorder&&canvas.captureStream&&['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
  if(!type){say(L('هذا المتصفح لا يدعم التصدير.'));return}
@@ -317,12 +603,12 @@ $('export').onclick=async()=>{
 };
 function abort(reason){if(job){job.reason=reason;pause()}}
 $('cancel').onclick=()=>abort(L('تم إلغاء التصدير.'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){abort(L('توقف التصدير لأنك غادرت الصفحة.'));pause()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec?.();if(canSave)saveNow();abort(L('توقف التصدير لأنك غادرت الصفحة.'));pause()}});
 $('share').onclick=()=>navigator.share({files:[resultFile]}).catch(()=>{});
-addEventListener('beforeunload',e=>{if(clips.length)e.preventDefault()});
-$('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('laqta-lang',lang)}catch{}applyLang();$('result').hidden=true;$('status').textContent=clips.length?'':L('أضف فيديو لتبدأ ✨');$('musicName').textContent=music?music.name:L('لا توجد موسيقى');listTexts();drawStrip()};
+addEventListener('beforeunload',e=>{if(clips.length&&!canSave)e.preventDefault()});
+$('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('laqta-lang',lang)}catch{}applyLang();$('result').hidden=true;$('saveState').textContent='';$('status').textContent=clips.length?'':L('أضف فيديو لتبدأ ✨');$('musicName').textContent=music?music.name:L('لا توجد موسيقى');fillForm(txtSel);listTexts();listStickers();listVoices();$('aiStatus').textContent='';drawStrip()};
 applyLang();if(lang!=='ar'){$('status').textContent=L('أضف فيديو لتبدأ ✨');$('musicName').textContent=L('لا توجد موسيقى')}
-select(null);render();ui();
+select(null);listStickers();render();ui();restore();
 </script>
 </body>
 </html>
