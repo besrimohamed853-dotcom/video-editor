@@ -67,10 +67,32 @@ input[type=file]{display:none}
 .wide{display:block;width:100%;margin-top:10px}
 #workspace[inert]{opacity:.35}
 @media (max-height:620px){.panels{height:130px}#tracks{height:96px}#tracks .txt,#tracks .stk,#tracks .voc,#tracks .mus{height:4px;top:74px;font-size:0}#tracks .stk{top:80px}#tracks .voc{top:86px}#tracks .mus{top:91px}}
+/* v17: اللوحة المتقدمة */
+.transport{grid-template-columns:1fr auto 1fr}.tleft{display:flex;align-items:center;gap:6px}
+#tracks{height:134px}
+#tracks .clip{top:20px;height:52px}#tracks .handle{top:20px;height:52px}
+#tracks .mus{top:77px;height:25px}#tracks .txt{top:106px;height:25px}#tracks .voc{top:135px;height:22px}#tracks .stk{top:160px;height:22px}
+#tracks .ghost{background:var(--s2);color:var(--mute);font-size:.72rem;padding:0 10px;text-align:start}
+#tracks button.side{top:21px;height:50px;width:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.58rem;background:var(--s2);color:var(--mute);padding:0 2px}#tracks button.side span{white-space:normal;line-height:1.15;text-align:center}
+#tracks button.side svg.i{width:19px;height:19px}#tracks button.side[aria-pressed=true]{color:var(--a)}
+#addClip{position:absolute;z-index:4;right:10px;top:24px;width:44px;height:44px;margin:0;border-radius:12px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #000a;cursor:pointer}
+nav{scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 68px;padding:9px 2px;font-size:.68rem;color:var(--text)}nav svg.i{width:24px;height:24px}
+.sheethead{display:flex;align-items:center;justify-content:space-between;padding:4px 14px;border-top:1px solid var(--line);background:var(--s1)}
+.sheethead b{font-size:.9rem}.sheethead button{padding:4px 18px;background:var(--a);color:var(--on);font-weight:800;border-radius:999px}
+.panels{height:clamp(170px,29vh,290px);padding-bottom:env(safe-area-inset-bottom)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips button{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px;font-size:.68rem;line-height:1.3}
+.chips button i{display:block;width:54px;height:54px;border-radius:8px;background:#444 center/cover}
+.chips button[aria-pressed=true]{border-color:var(--a);color:var(--a)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.swatches button{width:46px;height:46px;border:2px solid var(--line);padding:0}.swatches button[aria-pressed=true]{border-color:var(--a);border-width:3px}
+body.full header,body.full .tlbox,body.full #workspace,body.full #saveState,body.full #tools2{display:none}
+body.full .transport{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+@media (max-height:620px){.panels{height:150px}#tracks{height:112px}#tracks .mus,#tracks .txt,#tracks .voc,#tracks .stk{height:7px;font-size:0}#tracks .mus{top:76px}#tracks .txt{top:85px}#tracks .voc{top:94px}#tracks .stk{top:103px}}
 </style>
 </head>
 <body>
-<header><h1>✦ لقطة <small style="font-size:.8rem">v16</small></h1><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><select id="quality" aria-label="جودة التصدير"><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select><button class="main" id="export" disabled>تصدير</button></header>
+<header><h1>✦ لقطة <small style="font-size:.8rem">v17</small></h1><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><select id="quality" aria-label="جودة التصدير"><option value="480">480p</option><option value="720">720p</option><option value="1080">1080p</option></select><button class="main" id="export" disabled>تصدير</button></header>
 <div class="stage"><canvas id="canvas" width="720" height="1280"></canvas>
 <div id="empty"><label for="media"><span data-icon="plus"></span>مشروع جديد<small>فيديوهات وصور</small></label></div>
 <p id="saveState" role="status"></p>
@@ -81,18 +103,19 @@ input[type=file]{display:none}
 <button id="cancel" hidden>إلغاء التصدير</button>
 <button class="main" id="recStop" hidden>⏹ إيقاف التسجيل</button>
 </div></div>
-<div class="transport"><span id="time">0:00 / 0:00</span><button class="icon" id="play" disabled aria-label="تشغيل"></button>
-<div id="tools2"><button class="icon" id="undo" disabled aria-label="↩️ تراجع"><span data-icon="undo"></span></button><button class="icon" id="newProject" aria-label="🆕 مشروع جديد"><span data-icon="file"></span></button></div></div>
+<div class="transport"><div class="tleft"><button class="icon" id="full" aria-label="تكبير المعاينة"><span data-icon="full"></span></button><span id="time">0:00 / 0:00</span></div><button class="icon" id="play" disabled aria-label="تشغيل"></button>
+<div id="tools2"><button class="icon" id="undo" disabled aria-label="↩️ تراجع"><span data-icon="undo"></span></button><button class="icon" id="redo" disabled aria-label="إعادة"><span data-icon="redo"></span></button><button class="icon" id="newProject" aria-label="🆕 مشروع جديد"><span data-icon="file"></span></button></div></div>
 <input type="range" id="seek" min="0" max="1" step="any" value="0" hidden>
-<div class="tlbox" dir="ltr"><div id="tl"><div id="tracks"></div></div><div class="head"></div></div>
+<div class="tlbox" dir="ltr"><div id="tl"><div id="tracks"></div></div><div class="head"></div><label for="media" id="addClip" aria-label="＋ إضافة فيديو أو صور" hidden><span data-icon="plus"></span></label></div>
 
 <div id="workspace">
-<div class="panels">
-<section class="panel" id="tab-clips">
+<div class="sheethead" id="sheetHead" hidden><b id="sheetTitle"></b><button id="sheetDone" aria-label="تم">✓</button></div>
+<div class="panels" id="panels" hidden>
+<section class="panel" id="tab-clips" hidden>
 <label class="btn main wide">＋ إضافة فيديو أو صور<input type="file" id="media" accept="video/*,image/*" multiple></label>
-<div class="row"><select id="ratio" aria-label="مقاس الفيديو"><option value="720x1280">طولي 9:16</option><option value="1280x720">عرضي 16:9</option><option value="1080x1080">مربع 1:1</option><option value="1080x1350">منشور 4:5</option></select><select id="fit" aria-label="طريقة العرض"><option value="contain">إظهار كامل</option><option value="cover">ملء الشاشة</option></select></div>
 <div id="clipTools" hidden>
 <div class="row"><button id="split">✂️ قسم هنا</button><button id="earlier">قدّم</button><button id="later">أخّر</button><button id="remove">🗑️ حذف</button></div>
+<button class="wide" id="duplicate">تكرار المقطع</button>
 <label>بداية المقطع <b id="inText"></b><input type="range" id="clipIn" step="any" min="0"></label>
 <label>نهاية المقطع <b id="outText"></b><input type="range" id="clipOut" step="any" min="0"></label>
 
@@ -144,11 +167,22 @@ input[type=file]{display:none}
 
 <section class="panel" id="tab-look" hidden>
 <label>فلتر المقطع المحدد<select class="wide" id="filter"><option value="none">بدون</option><option value="bw">أبيض وأسود</option><option value="vintage">عتيق</option><option value="warm">دافئ</option><option value="cool">بارد</option><option value="bright">مشرق</option><option value="dark">سينمائي داكن</option></select></label>
-<label>الانتقال عند دخول المقطع المحدد<select class="wide" id="transition"><option value="none">بدون</option><option value="fade">ظهور من الأسود</option><option value="dissolve">تلاشي متداخل</option><option value="slide">انزلاق</option><option value="zoom">تكبير</option></select></label>
+<div class="chips" id="filterChips"></div></section>
+<section class="panel" id="tab-trans" hidden><label>الانتقال عند دخول المقطع المحدد<select class="wide" id="transition"><option value="none">بدون</option><option value="fade">ظهور من الأسود</option><option value="dissolve">تلاشي متداخل</option><option value="slide">انزلاق</option><option value="zoom">تكبير</option></select></label>
+<div class="chips" id="transChips"></div></section>
+<section class="panel" id="tab-adjust" hidden>
+<label>السطوع <b id="briText">0</b><input type="range" id="bri" min="-100" max="100" step="5" value="0"></label>
+<label>التباين <b id="conText">0</b><input type="range" id="con" min="-100" max="100" step="5" value="0"></label>
+<label>تشبع الألوان <b id="satText">0</b><input type="range" id="sat" min="-100" max="100" step="5" value="0"></label>
+<button class="wide" id="resetAdjust">إعادة الضبط</button>
 </section>
+<section class="panel" id="tab-format" hidden>
+<div class="row"><select id="ratio" aria-label="مقاس الفيديو"><option value="720x1280">طولي 9:16</option><option value="1280x720">عرضي 16:9</option><option value="1080x1080">مربع 1:1</option><option value="1080x1350">منشور 4:5</option></select><select id="fit" aria-label="طريقة العرض"><option value="contain">إظهار كامل</option><option value="cover">ملء الشاشة</option></select></div>
+</section>
+<section class="panel" id="tab-bg" hidden><label>خلفية المساحة الفارغة حول الصورة (مع خيار «إظهار كامل»)</label><div class="swatches" id="swatches"></div></section>
 </div>
-<nav>
-<button data-tab="clips" aria-selected="true">🎞️ المقاطع</button><button data-tab="texts" aria-selected="false">🔤 النصوص</button><button data-tab="sound" aria-selected="false">🎵 الصوت</button><button data-tab="look" aria-selected="false">🎨 المظهر</button><button data-tab="stickers" aria-selected="false">😀 ملصقات</button><button data-tab="ai" aria-selected="false">🤖 ذكاء اصطناعي</button>
+<nav id="toolbar">
+<button data-tab="clips" aria-selected="false">تعديل</button><button data-tab="sound" aria-selected="false">الصوت</button><button data-tab="texts" aria-selected="false">النصوص</button><button data-tab="stickers" aria-selected="false">ملصقات</button><button data-tab="ai" aria-selected="false">ترجمة آلية</button><button data-tab="look" aria-selected="false">فلاتر</button><button data-tab="trans" aria-selected="false">انتقالات</button><button data-tab="adjust" aria-selected="false">ضبط</button><button data-tab="format" aria-selected="false">المقاس</button><button data-tab="bg" aria-selected="false">الخلفية</button>
 </nav>
 
 </div>
@@ -157,7 +191,7 @@ input[type=file]{display:none}
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),g=canvas.getContext('2d');
 /* اللغات */
-const DICT={"✦ لقطة": ["✦ Laqta", "✦ Laqta"], "تصدير": ["Exporter", "Export"], "جودة التصدير": ["Qualité d’export", "Export quality"], "سريعة 480p (للهواتف التي تتثاقل)": ["Rapide 480p (téléphones lents)", "Fast 480p (slower phones)"], "عالية 720p": ["Haute 720p", "High 720p"], "إلغاء التصدير": ["Annuler l’export", "Cancel export"], "أضف فيديو لتبدأ ✨": ["Ajoutez une vidéo pour commencer ✨", "Add a video to start ✨"], "⬇ تنزيل الفيديو": ["⬇ Télécharger la vidéo", "⬇ Download video"], "مشاركة أو حفظ": ["Partager ou enregistrer", "Share or save"], "🎞️ المقاطع": ["🎞️ Clips", "🎞️ Clips"], "🔤 النصوص": ["🔤 Textes", "🔤 Text"], "🎵 الصوت": ["🎵 Son", "🎵 Audio"], "🎨 المظهر": ["🎨 Style", "🎨 Style"], "＋ إضافة فيديو": ["＋ Ajouter une vidéo", "＋ Add video"], "بداية المقطع": ["Début du clip", "Clip start"], "نهاية المقطع": ["Fin du clip", "Clip end"], "✂️ قسم هنا": ["✂️ Diviser ici", "✂️ Split here"], "قدّم": ["Placer avant", "Move earlier"], "أخّر": ["Placer après", "Move later"], "🗑️ حذف": ["🗑️ Supprimer", "🗑️ Delete"], "مقاس الفيديو": ["Format de la vidéo", "Video format"], "طولي 9:16": ["Vertical 9:16", "Portrait 9:16"], "عرضي 16:9": ["Horizontal 16:9", "Landscape 16:9"], "مربع 1:1": ["Carré 1:1", "Square 1:1"], "أسفل": ["Bas", "Bottom"], "وسط": ["Centre", "Middle"], "أعلى": ["Haut", "Top"], "متوسط": ["Moyen", "Medium"], "صغير": ["Petit", "Small"], "كبير": ["Grand", "Large"], "مدة الظهور بالثواني (من موضع الشريط الحالي)": ["Durée en secondes (depuis le curseur)", "Duration in seconds (from the playhead)"], "إضافة النص": ["Ajouter le texte", "Add text"], "🎵 اختيار موسيقى": ["🎵 Choisir une musique", "🎵 Choose music"], "لا توجد موسيقى": ["Aucune musique", "No music"], "حذف الموسيقى": ["Supprimer la musique", "Remove music"], "صوت الموسيقى": ["Volume de la musique", "Music volume"], "صوت المقطع المحدد": ["Volume du clip sélectionné", "Selected clip volume"], "فلتر المقطع المحدد": ["Filtre du clip sélectionné", "Selected clip filter"], "بدون": ["Aucun", "None"], "أبيض وأسود": ["Noir et blanc", "Black and white"], "عتيق": ["Vintage", "Vintage"], "دافئ": ["Chaud", "Warm"], "بارد": ["Froid", "Cool"], "مشرق": ["Lumineux", "Bright"], "سينمائي داكن": ["Cinéma sombre", "Dark cinematic"], "الانتقال عند دخول المقطع المحدد": ["Transition à l’entrée du clip sélectionné", "Transition into selected clip"], "ظهور من الأسود": ["Fondu depuis le noir", "Fade from black"], "تلاشي متداخل": ["Fondu enchaîné", "Dissolve"], "انزلاق": ["Glissement", "Slide"], "تكبير": ["Zoom", "Zoom"], "تشغيل": ["Lecture", "Play"], "اكتب النص أو الترجمة": ["Écrivez le texte ou le sous-titre", "Type text or subtitle"], "لون النص": ["Couleur du texte", "Text color"], "تعذر عرض هذا المقطع.": ["Impossible d’afficher ce clip.", "Cannot display this clip."], "تعذر التشغيل، اضغط مرة أخرى.": ["Lecture impossible, réessayez.", "Playback failed, tap again."], " ث": [" s", " s"], "جارٍ فتح ": ["Ouverture de ", "Opening "], "تعذر فتح الملف: ": ["Impossible d’ouvrir le fichier : ", "Cannot open file: "], " (السبب: ": [" (raison : ", " (reason: "], "، الرمز: ": [", code : ", ", code: "], "، العنوان: ": [", protocole : ", ", protocol: "], "حرّك الشريط إلى داخل المقطع ثم اقسم.": ["Placez le curseur à l’intérieur du clip.", "Move the playhead inside the clip first."], "تم التقسيم ✂️": ["Clip divisé ✂️", "Clip split ✂️"], "حذف النص": ["Supprimer le texte", "Delete text"], "اكتب النص أولاً.": ["Écrivez d’abord le texte.", "Type the text first."], "أضف فيديو أولاً.": ["Ajoutez d’abord une vidéo.", "Add a video first."], "أضيف النص ✅": ["Texte ajouté ✅", "Text added ✅"], "تعذر فتح ملف الصوت.": ["Impossible d’ouvrir le fichier audio.", "Cannot open the audio file."], "هذا المتصفح لا يدعم التصدير.": ["Ce navigateur ne permet pas l’export.", "This browser does not support export."], "جارٍ التصدير... أبقِ الصفحة مفتوحة.": ["Export en cours… gardez la page ouverte.", "Exporting… keep this page open."], "تم إلغاء التصدير.": ["Export annulé.", "Export cancelled."], "فيديوك جاهز 🎉 (": ["Votre vidéo est prête 🎉 (", "Your video is ready 🎉 ("], "فشل التصدير: ": ["Échec de l’export : ", "Export failed: "], "توقف التصدير لأنك غادرت الصفحة.": ["Export arrêté : vous avez quitté la page.", "Export stopped because you left the page."], "↩️ تراجع": ["↩️ Annuler", "↩️ Undo"], "🆕 مشروع جديد": ["🆕 Nouveau projet", "🆕 New project"], "سرعة المقطع المحدد": ["Vitesse du clip sélectionné", "Selected clip speed"], "حركة النص": ["Animation du texte", "Text animation"], "بدون حركة": ["Sans animation", "No animation"], "ظهور تدريجي": ["Fondu", "Fade in"], "قفزة": ["Rebond", "Pop"], "صعود": ["Montée", "Rise"], "خلفية النص": ["Fond du texte", "Text background"], "بدون خلفية": ["Sans fond", "No background"], "خلفية داكنة": ["Fond sombre", "Dark background"], "جارٍ الحفظ...": ["Enregistrement…", "Saving…"], "💾 تم حفظ المشروع على هذا الجهاز": ["💾 Projet enregistré sur cet appareil", "💾 Project saved on this device"], "⚠️ تعذر حفظ المشروع. لا تغلق الصفحة قبل التصدير.": ["⚠️ Enregistrement impossible. Exportez avant de fermer la page.", "⚠️ Could not save. Export before closing the page."], "جارٍ استعادة مشروعك...": ["Restauration de votre projet…", "Restoring your project…"], "✅ تمت استعادة مشروعك": ["✅ Projet restauré", "✅ Project restored"], "💾 الحفظ التلقائي مفعّل": ["💾 Enregistrement automatique activé", "💾 Autosave is on"], "⚠️ تعذر استعادة المشروع أو تفعيل الحفظ. أعد تحميل الصفحة، أو اضغط «مشروع جديد».": ["⚠️ Restauration ou enregistrement impossible. Rechargez la page ou créez un nouveau projet.", "⚠️ Could not restore or enable saving. Reload the page or start a new project."], "بدء مشروع جديد؟ سيُحذف المشروع الحالي نهائياً.": ["Nouveau projet ? Le projet actuel sera définitivement supprimé.", "Start a new project? The current one will be permanently deleted."], "🖼️ إضافة صور": ["🖼️ Ajouter des photos", "🖼️ Add photos"], "😀 ملصقات": ["😀 Stickers", "😀 Stickers"], "🤖 ذكاء اصطناعي": ["🤖 IA", "🤖 AI"], "🏷️ إضافة شعار أو صورة فوق الفيديو": ["🏷️ Ajouter un logo ou une image", "🏷️ Add a logo or overlay image"], "حجم العنصر المحدد": ["Taille de l’élément sélectionné", "Selected item size"], "شفافية العنصر المحدد": ["Opacité de l’élément sélectionné", "Selected item opacity"], "طوال الفيديو": ["Toute la vidéo", "Whole video"], "3 ثوانٍ من هنا": ["3 s à partir d’ici", "3 s from here"], "اسحب الملصق أو الشعار على الشاشة لتغيير مكانه": ["Faites glisser le sticker ou le logo pour le déplacer", "Drag the sticker or logo on screen to move it"], "ترجمة تلقائية (تجريبية): تحول الكلام إلى نصوص على الفيديو. تحتاج إلى الإنترنت لتنزيل نموذج الذكاء الاصطناعي، ويُعالج الصوت على جهازك. راجع النتيجة لأنها قد تحتوي على أخطاء.": ["Sous-titres automatiques (expérimental) : transforme la parole en texte. Internet est nécessaire pour télécharger le modèle d’IA ; le son est traité sur votre appareil. Relisez le résultat, il peut contenir des erreurs.", "Auto subtitles (experimental): turns speech into on-screen text. Internet is needed to download the AI model; audio is processed on your device. Check the result, it may contain errors."], "لغة الكلام": ["Langue parlée", "Spoken language"], "🤖 إنشاء الترجمة": ["🤖 Créer les sous-titres", "🤖 Create subtitles"], "إيقاف": ["Arrêter", "Stop"], "حذف": ["Supprimer", "Delete"], "الترجمة التلقائية متاحة حالياً للفيديوهات حتى 3 دقائق.": ["Les sous-titres automatiques sont limités à 3 minutes.", "Auto subtitles currently work for videos up to 3 minutes."], "جارٍ استخراج الصوت...": ["Extraction du son…", "Extracting audio…"], "تعذر قراءة الصوت من المقاطع.": ["Impossible de lire le son des clips.", "Could not read audio from the clips."], "جارٍ تنزيل نموذج الذكاء الاصطناعي: ": ["Téléchargement du modèle d’IA : ", "Downloading AI model: "], "جارٍ تحليل الكلام: ": ["Analyse de la parole : ", "Analyzing speech: "], "تغيرت المقاطع أثناء التحليل. أعد المحاولة.": ["Les clips ont changé pendant l’analyse. Réessayez.", "Clips changed during analysis. Try again."], "تمت إضافة الترجمة ✅ عدد الجمل: ": ["Sous-titres ajoutés ✅ phrases : ", "Subtitles added ✅ lines: "], "لم يُكتشف أي كلام.": ["Aucune parole détectée.", "No speech detected."], "تعذر إنشاء الترجمة: ": ["Échec des sous-titres : ", "Subtitles failed: "], "⏹ إيقاف التسجيل": ["⏹ Arrêter l’enregistrement", "⏹ Stop recording"], "🎙️ التعليق الصوتي: يبدأ من موضع المؤشر. لا تسمع الفيديو أثناء التسجيل.": ["🎙️ Voix off : démarre au curseur. La vidéo est muette pendant l’enregistrement.", "🎙️ Voice-over: starts at the playhead. The video is muted while recording."], "🎙️ تسجيل صوتي": ["🎙️ Enregistrer ma voix", "🎙️ Record voice"], "صوت التعليق": ["Volume de la voix off", "Voice-over volume"], "إلغاء التعديل": ["Annuler la modification", "Cancel editing"], "اضغط على نص من القائمة لتعديله، أو اسحبه على الشاشة لتغيير مكانه": ["Touchez un texte de la liste pour le modifier, ou faites-le glisser sur l’écran", "Tap a text in the list to edit it, or drag it on screen to move it"], "حفظ التعديل": ["Enregistrer la modification", "Save changes"], "تم تعديل النص ✅": ["Texte modifié ✅", "Text updated ✅"], "هذا المتصفح لا يدعم تسجيل الصوت.": ["Ce navigateur ne permet pas l’enregistrement audio.", "This browser does not support audio recording."], "اسمح باستعمال الميكروفون...": ["Autorisez le microphone…", "Allow microphone access…"], "🔴 جارٍ التسجيل... تكلم الآن": ["🔴 Enregistrement… parlez maintenant", "🔴 Recording… speak now"], "التسجيل قصير جداً.": ["Enregistrement trop court.", "Recording is too short."], "تم حفظ التسجيل ✅ اضغط ▶ لسماعه": ["Enregistrement ajouté ✅ appuyez sur ▶", "Recording added ✅ press ▶ to hear it"], "لم يُسمح باستعمال الميكروفون. فعّل الإذن من إعدادات المتصفح.": ["Microphone refusé. Autorisez-le dans les réglages du navigateur.", "Microphone blocked. Allow it in your browser settings."], "تعذر التسجيل: ": ["Échec de l’enregistrement : ", "Recording failed: "], "إغلاق": ["Fermer", "Close"], "مشروع جديد": ["Nouveau projet", "New project"], "فيديوهات وصور": ["Vidéos et photos", "Videos and photos"], "＋ إضافة فيديو أو صور": ["＋ Ajouter vidéos ou photos", "＋ Add videos or photos"], "نموذج الذكاء الاصطناعي": ["Modèle d’IA", "AI model"], "خفيف (أقل استهلاكاً للذاكرة)": ["Léger (moins de mémoire)", "Light (uses less memory)"], "أكبر (يحتاج ذاكرة أكثر)": ["Plus grand (plus de mémoire)", "Larger (needs more memory)"], "أُعيد تحميل الصفحة أثناء الترجمة، وقد يكون السبب نقص الذاكرة. النموذج المستعمل: ": ["La page s’est rechargée pendant le sous-titrage, peut-être par manque de mémoire. Modèle utilisé : ", "The page reloaded during subtitling, possibly from low memory. Model used: "], "توقف تشغيل المقطع رقم ": ["Lecture bloquée sur le clip n° ", "Playback stalled on clip #"], "جارٍ إنهاء ملف الفيديو...": ["Finalisation de la vidéo…", "Finalizing the video…"], "لم يُنهِ المتصفح حفظ الملف. جرّب جودة 720p.": ["Le navigateur n’a pas finalisé le fichier. Essayez en 720p.", "The browser did not finalize the file. Try 720p."], "⚠️ لم يؤكد المتصفح اكتمال الملف. شغّله وتحقق منه بعد حفظه.": ["⚠️ Le navigateur n’a pas confirmé la fin du fichier. Vérifiez la vidéo après enregistrement.", "⚠️ The browser did not confirm the file is complete. Check it after saving."], "منشور 4:5": ["Publication 4:5", "Post 4:5"], "طريقة العرض": ["Affichage", "Fit"], "إظهار كامل": ["Image entière", "Show whole image"], "ملء الشاشة": ["Remplir l’écran", "Fill screen"], "جارٍ الاستماع إلى المقطع... ": ["Écoute du clip… ", "Listening to the clip… "], "توقف استخراج الصوت. لا تشغّل الفيديو أثناء الترجمة.": ["Extraction interrompue. Ne lancez pas la vidéo pendant le sous-titrage.", "Audio extraction stopped. Do not play the video while subtitling."], "لم نجد صوتاً في المقاطع. جرّب فيديو فيه كلام مسموع.": ["Aucun son trouvé. Essayez une vidéo avec des paroles audibles.", "No sound found. Try a video with audible speech."], "خرج من النموذج نص مكرر وغير صالح فلم نضفه. تأكد من لغة الكلام، أو جرّب مقطعاً أوضح أو النموذج الأكبر.": ["Le modèle a produit un texte répétitif inutilisable, il n’a pas été ajouté. Vérifiez la langue, ou essayez un son plus clair ou le grand modèle.", "The model produced unusable repeated text, so it was not added. Check the spoken language, or try clearer audio or the larger model."], "أجزاء مكررة حُذفت: ": ["Passages répétés ignorés : ", "Repeated parts skipped: "]};
+const DICT={"✦ لقطة":["✦ Laqta","✦ Laqta"],"تصدير":["Exporter","Export"],"جودة التصدير":["Qualité d’export","Export quality"],"سريعة 480p (للهواتف التي تتثاقل)":["Rapide 480p (téléphones lents)","Fast 480p (slower phones)"],"عالية 720p":["Haute 720p","High 720p"],"إلغاء التصدير":["Annuler l’export","Cancel export"],"أضف فيديو لتبدأ ✨":["Ajoutez une vidéo pour commencer ✨","Add a video to start ✨"],"⬇ تنزيل الفيديو":["⬇ Télécharger la vidéo","⬇ Download video"],"مشاركة أو حفظ":["Partager ou enregistrer","Share or save"],"🎞️ المقاطع":["🎞️ Clips","🎞️ Clips"],"🔤 النصوص":["🔤 Textes","🔤 Text"],"🎵 الصوت":["🎵 Son","🎵 Audio"],"🎨 المظهر":["🎨 Style","🎨 Style"],"＋ إضافة فيديو":["＋ Ajouter une vidéo","＋ Add video"],"بداية المقطع":["Début du clip","Clip start"],"نهاية المقطع":["Fin du clip","Clip end"],"✂️ قسم هنا":["✂️ Diviser ici","✂️ Split here"],"قدّم":["Placer avant","Move earlier"],"أخّر":["Placer après","Move later"],"🗑️ حذف":["🗑️ Supprimer","🗑️ Delete"],"مقاس الفيديو":["Format de la vidéo","Video format"],"طولي 9:16":["Vertical 9:16","Portrait 9:16"],"عرضي 16:9":["Horizontal 16:9","Landscape 16:9"],"مربع 1:1":["Carré 1:1","Square 1:1"],"أسفل":["Bas","Bottom"],"وسط":["Centre","Middle"],"أعلى":["Haut","Top"],"متوسط":["Moyen","Medium"],"صغير":["Petit","Small"],"كبير":["Grand","Large"],"مدة الظهور بالثواني (من موضع الشريط الحالي)":["Durée en secondes (depuis le curseur)","Duration in seconds (from the playhead)"],"إضافة النص":["Ajouter le texte","Add text"],"🎵 اختيار موسيقى":["🎵 Choisir une musique","🎵 Choose music"],"لا توجد موسيقى":["Aucune musique","No music"],"حذف الموسيقى":["Supprimer la musique","Remove music"],"صوت الموسيقى":["Volume de la musique","Music volume"],"صوت المقطع المحدد":["Volume du clip sélectionné","Selected clip volume"],"فلتر المقطع المحدد":["Filtre du clip sélectionné","Selected clip filter"],"بدون":["Aucun","None"],"أبيض وأسود":["Noir et blanc","Black and white"],"عتيق":["Vintage","Vintage"],"دافئ":["Chaud","Warm"],"بارد":["Froid","Cool"],"مشرق":["Lumineux","Bright"],"سينمائي داكن":["Cinéma sombre","Dark cinematic"],"الانتقال عند دخول المقطع المحدد":["Transition à l’entrée du clip sélectionné","Transition into selected clip"],"ظهور من الأسود":["Fondu depuis le noir","Fade from black"],"تلاشي متداخل":["Fondu enchaîné","Dissolve"],"انزلاق":["Glissement","Slide"],"تكبير":["Zoom","Zoom"],"تشغيل":["Lecture","Play"],"اكتب النص أو الترجمة":["Écrivez le texte ou le sous-titre","Type text or subtitle"],"لون النص":["Couleur du texte","Text color"],"تعذر عرض هذا المقطع.":["Impossible d’afficher ce clip.","Cannot display this clip."],"تعذر التشغيل، اضغط مرة أخرى.":["Lecture impossible, réessayez.","Playback failed, tap again."]," ث":[" s"," s"],"جارٍ فتح ":["Ouverture de ","Opening "],"تعذر فتح الملف: ":["Impossible d’ouvrir le fichier : ","Cannot open file: "]," (السبب: ":[" (raison : "," (reason: "],"، الرمز: ":[", code : ",", code: "],"، العنوان: ":[", protocole : ",", protocol: "],"حرّك الشريط إلى داخل المقطع ثم اقسم.":["Placez le curseur à l’intérieur du clip.","Move the playhead inside the clip first."],"تم التقسيم ✂️":["Clip divisé ✂️","Clip split ✂️"],"حذف النص":["Supprimer le texte","Delete text"],"اكتب النص أولاً.":["Écrivez d’abord le texte.","Type the text first."],"أضف فيديو أولاً.":["Ajoutez d’abord une vidéo.","Add a video first."],"أضيف النص ✅":["Texte ajouté ✅","Text added ✅"],"تعذر فتح ملف الصوت.":["Impossible d’ouvrir le fichier audio.","Cannot open the audio file."],"هذا المتصفح لا يدعم التصدير.":["Ce navigateur ne permet pas l’export.","This browser does not support export."],"جارٍ التصدير... أبقِ الصفحة مفتوحة.":["Export en cours… gardez la page ouverte.","Exporting… keep this page open."],"تم إلغاء التصدير.":["Export annulé.","Export cancelled."],"فيديوك جاهز 🎉 (":["Votre vidéo est prête 🎉 (","Your video is ready 🎉 ("],"فشل التصدير: ":["Échec de l’export : ","Export failed: "],"توقف التصدير لأنك غادرت الصفحة.":["Export arrêté : vous avez quitté la page.","Export stopped because you left the page."],"↩️ تراجع":["↩️ Annuler","↩️ Undo"],"🆕 مشروع جديد":["🆕 Nouveau projet","🆕 New project"],"سرعة المقطع المحدد":["Vitesse du clip sélectionné","Selected clip speed"],"حركة النص":["Animation du texte","Text animation"],"بدون حركة":["Sans animation","No animation"],"ظهور تدريجي":["Fondu","Fade in"],"قفزة":["Rebond","Pop"],"صعود":["Montée","Rise"],"خلفية النص":["Fond du texte","Text background"],"بدون خلفية":["Sans fond","No background"],"خلفية داكنة":["Fond sombre","Dark background"],"جارٍ الحفظ...":["Enregistrement…","Saving…"],"💾 تم حفظ المشروع على هذا الجهاز":["💾 Projet enregistré sur cet appareil","💾 Project saved on this device"],"⚠️ تعذر حفظ المشروع. لا تغلق الصفحة قبل التصدير.":["⚠️ Enregistrement impossible. Exportez avant de fermer la page.","⚠️ Could not save. Export before closing the page."],"جارٍ استعادة مشروعك...":["Restauration de votre projet…","Restoring your project…"],"✅ تمت استعادة مشروعك":["✅ Projet restauré","✅ Project restored"],"💾 الحفظ التلقائي مفعّل":["💾 Enregistrement automatique activé","💾 Autosave is on"],"⚠️ تعذر استعادة المشروع أو تفعيل الحفظ. أعد تحميل الصفحة، أو اضغط «مشروع جديد».":["⚠️ Restauration ou enregistrement impossible. Rechargez la page ou créez un nouveau projet.","⚠️ Could not restore or enable saving. Reload the page or start a new project."],"بدء مشروع جديد؟ سيُحذف المشروع الحالي نهائياً.":["Nouveau projet ? Le projet actuel sera définitivement supprimé.","Start a new project? The current one will be permanently deleted."],"🖼️ إضافة صور":["🖼️ Ajouter des photos","🖼️ Add photos"],"😀 ملصقات":["😀 Stickers","😀 Stickers"],"🤖 ذكاء اصطناعي":["🤖 IA","🤖 AI"],"🏷️ إضافة شعار أو صورة فوق الفيديو":["🏷️ Ajouter un logo ou une image","🏷️ Add a logo or overlay image"],"حجم العنصر المحدد":["Taille de l’élément sélectionné","Selected item size"],"شفافية العنصر المحدد":["Opacité de l’élément sélectionné","Selected item opacity"],"طوال الفيديو":["Toute la vidéo","Whole video"],"3 ثوانٍ من هنا":["3 s à partir d’ici","3 s from here"],"اسحب الملصق أو الشعار على الشاشة لتغيير مكانه":["Faites glisser le sticker ou le logo pour le déplacer","Drag the sticker or logo on screen to move it"],"ترجمة تلقائية (تجريبية): تحول الكلام إلى نصوص على الفيديو. تحتاج إلى الإنترنت لتنزيل نموذج الذكاء الاصطناعي، ويُعالج الصوت على جهازك. راجع النتيجة لأنها قد تحتوي على أخطاء.":["Sous-titres automatiques (expérimental) : transforme la parole en texte. Internet est nécessaire pour télécharger le modèle d’IA ; le son est traité sur votre appareil. Relisez le résultat, il peut contenir des erreurs.","Auto subtitles (experimental): turns speech into on-screen text. Internet is needed to download the AI model; audio is processed on your device. Check the result, it may contain errors."],"لغة الكلام":["Langue parlée","Spoken language"],"🤖 إنشاء الترجمة":["🤖 Créer les sous-titres","🤖 Create subtitles"],"إيقاف":["Arrêter","Stop"],"حذف":["Supprimer","Delete"],"الترجمة التلقائية متاحة حالياً للفيديوهات حتى 3 دقائق.":["Les sous-titres automatiques sont limités à 3 minutes.","Auto subtitles currently work for videos up to 3 minutes."],"جارٍ استخراج الصوت...":["Extraction du son…","Extracting audio…"],"تعذر قراءة الصوت من المقاطع.":["Impossible de lire le son des clips.","Could not read audio from the clips."],"جارٍ تنزيل نموذج الذكاء الاصطناعي: ":["Téléchargement du modèle d’IA : ","Downloading AI model: "],"جارٍ تحليل الكلام: ":["Analyse de la parole : ","Analyzing speech: "],"تغيرت المقاطع أثناء التحليل. أعد المحاولة.":["Les clips ont changé pendant l’analyse. Réessayez.","Clips changed during analysis. Try again."],"تمت إضافة الترجمة ✅ عدد الجمل: ":["Sous-titres ajoutés ✅ phrases : ","Subtitles added ✅ lines: "],"لم يُكتشف أي كلام.":["Aucune parole détectée.","No speech detected."],"تعذر إنشاء الترجمة: ":["Échec des sous-titres : ","Subtitles failed: "],"⏹ إيقاف التسجيل":["⏹ Arrêter l’enregistrement","⏹ Stop recording"],"🎙️ التعليق الصوتي: يبدأ من موضع المؤشر. لا تسمع الفيديو أثناء التسجيل.":["🎙️ Voix off : démarre au curseur. La vidéo est muette pendant l’enregistrement.","🎙️ Voice-over: starts at the playhead. The video is muted while recording."],"🎙️ تسجيل صوتي":["🎙️ Enregistrer ma voix","🎙️ Record voice"],"صوت التعليق":["Volume de la voix off","Voice-over volume"],"إلغاء التعديل":["Annuler la modification","Cancel editing"],"اضغط على نص من القائمة لتعديله، أو اسحبه على الشاشة لتغيير مكانه":["Touchez un texte de la liste pour le modifier, ou faites-le glisser sur l’écran","Tap a text in the list to edit it, or drag it on screen to move it"],"حفظ التعديل":["Enregistrer la modification","Save changes"],"تم تعديل النص ✅":["Texte modifié ✅","Text updated ✅"],"هذا المتصفح لا يدعم تسجيل الصوت.":["Ce navigateur ne permet pas l’enregistrement audio.","This browser does not support audio recording."],"اسمح باستعمال الميكروفون...":["Autorisez le microphone…","Allow microphone access…"],"🔴 جارٍ التسجيل... تكلم الآن":["🔴 Enregistrement… parlez maintenant","🔴 Recording… speak now"],"التسجيل قصير جداً.":["Enregistrement trop court.","Recording is too short."],"تم حفظ التسجيل ✅ اضغط ▶ لسماعه":["Enregistrement ajouté ✅ appuyez sur ▶","Recording added ✅ press ▶ to hear it"],"لم يُسمح باستعمال الميكروفون. فعّل الإذن من إعدادات المتصفح.":["Microphone refusé. Autorisez-le dans les réglages du navigateur.","Microphone blocked. Allow it in your browser settings."],"تعذر التسجيل: ":["Échec de l’enregistrement : ","Recording failed: "],"إغلاق":["Fermer","Close"],"مشروع جديد":["Nouveau projet","New project"],"فيديوهات وصور":["Vidéos et photos","Videos and photos"],"＋ إضافة فيديو أو صور":["＋ Ajouter vidéos ou photos","＋ Add videos or photos"],"نموذج الذكاء الاصطناعي":["Modèle d’IA","AI model"],"خفيف (أقل استهلاكاً للذاكرة)":["Léger (moins de mémoire)","Light (uses less memory)"],"أكبر (يحتاج ذاكرة أكثر)":["Plus grand (plus de mémoire)","Larger (needs more memory)"],"أُعيد تحميل الصفحة أثناء الترجمة، وقد يكون السبب نقص الذاكرة. النموذج المستعمل: ":["La page s’est rechargée pendant le sous-titrage, peut-être par manque de mémoire. Modèle utilisé : ","The page reloaded during subtitling, possibly from low memory. Model used: "],"توقف تشغيل المقطع رقم ":["Lecture bloquée sur le clip n° ","Playback stalled on clip #"],"جارٍ إنهاء ملف الفيديو...":["Finalisation de la vidéo…","Finalizing the video…"],"لم يُنهِ المتصفح حفظ الملف. جرّب جودة 720p.":["Le navigateur n’a pas finalisé le fichier. Essayez en 720p.","The browser did not finalize the file. Try 720p."],"⚠️ لم يؤكد المتصفح اكتمال الملف. شغّله وتحقق منه بعد حفظه.":["⚠️ Le navigateur n’a pas confirmé la fin du fichier. Vérifiez la vidéo après enregistrement.","⚠️ The browser did not confirm the file is complete. Check it after saving."],"منشور 4:5":["Publication 4:5","Post 4:5"],"طريقة العرض":["Affichage","Fit"],"إظهار كامل":["Image entière","Show whole image"],"ملء الشاشة":["Remplir l’écran","Fill screen"],"جارٍ الاستماع إلى المقطع... ":["Écoute du clip… ","Listening to the clip… "],"توقف استخراج الصوت. لا تشغّل الفيديو أثناء الترجمة.":["Extraction interrompue. Ne lancez pas la vidéo pendant le sous-titrage.","Audio extraction stopped. Do not play the video while subtitling."],"لم نجد صوتاً في المقاطع. جرّب فيديو فيه كلام مسموع.":["Aucun son trouvé. Essayez une vidéo avec des paroles audibles.","No sound found. Try a video with audible speech."],"خرج من النموذج نص مكرر وغير صالح فلم نضفه. تأكد من لغة الكلام، أو جرّب مقطعاً أوضح أو النموذج الأكبر.":["Le modèle a produit un texte répétitif inutilisable, il n’a pas été ajouté. Vérifiez la langue, ou essayez un son plus clair ou le grand modèle.","The model produced unusable repeated text, so it was not added. Check the spoken language, or try clearer audio or the larger model."],"أجزاء مكررة حُذفت: ":["Passages répétés ignorés : ","Repeated parts skipped: "],"تعديل":["Modifier","Edit"],"الصوت":["Son","Sound"],"النصوص":["Texte","Text"],"ملصقات":["Stickers","Stickers"],"ترجمة آلية":["Sous-titres IA","AI captions"],"فلاتر":["Filtres","Filters"],"انتقالات":["Transitions","Transitions"],"ضبط":["Ajuster","Adjust"],"المقاس":["Format","Format"],"الخلفية":["Arrière-plan","Background"],"تكبير المعاينة":["Plein écran","Full screen"],"إعادة":["Rétablir","Redo"],"تم":["OK","Done"],"تكرار المقطع":["Dupliquer le clip","Duplicate clip"],"السطوع":["Luminosité","Brightness"],"التباين":["Contraste","Contrast"],"تشبع الألوان":["Saturation","Saturation"],"إعادة الضبط":["Réinitialiser","Reset"],"خلفية المساحة الفارغة حول الصورة (مع خيار «إظهار كامل»)":["Fond des espaces vides autour de l’image (avec « Image entière »)","Fills the empty space around the picture (with “Fit whole picture”)"],"ضبابي":["Flou","Blur"],"＋ إضافة صوت":["＋ Ajouter un son","＋ Add sound"],"＋ إضافة نص":["＋ Ajouter du texte","＋ Add text"],"كتم الصوت":["Couper le son","Mute"],"تشغيل الصوت":["Activer le son","Unmute"],"الغلاف":["Couverture","Cover"],"تم كتم صوت المقاطع":["Son des clips coupé","Clip sound muted"],"تم تشغيل صوت المقاطع":["Son des clips activé","Clip sound on"]};
 let lang='ar';try{lang=localStorage.getItem('laqta-lang')||'ar'}catch{}
 if(!['ar','fr','en'].includes(lang))lang='ar';
 const L=k=>lang==='ar'?k:DICT[k]?.[lang==='fr'?0:1]??k;
@@ -206,9 +240,27 @@ function makeVideo(url){const v=document.createElement('video');v.playsInline=tr
 
 /* الرسم: نفس الدالة للمعاينة والتصدير */
 function cover(src,w,h,dx,zoom){const W=canvas.width,H=canvas.height,s=($('fit').value==='cover'?Math.max:Math.min)(W/w,H/h)*zoom;g.drawImage(src,(W-w*s)/2+dx,(H-h*s)/2,w*s,h*s)}
-function applyFilter(f){
+function tint(x,W,H,f){
  const looks={bw:[['saturation','#808080',1]],vintage:[['color','#a8814f',.55]],warm:[['soft-light','#ff8a1f',.55]],cool:[['soft-light','#1f7bff',.55]],bright:[['screen','#ffffff',.18]],dark:[['multiply','#8d93b0',.6]]};
- for(const [mode,color,alpha] of looks[f]||[]){g.save();g.globalCompositeOperation=mode;g.globalAlpha=alpha;g.fillStyle=color;g.fillRect(0,0,canvas.width,canvas.height);g.restore()}
+ for(const [mode,color,alpha] of looks[f]||[])layer(x,W,H,mode,color,alpha);
+}
+function layer(x,W,H,mode,color,alpha){x.save();x.globalCompositeOperation=mode;x.globalAlpha=alpha;x.fillStyle=color;x.fillRect(0,0,W,H);x.restore()}
+/* لا نستعمل ctx.filter لأن Safari لا يدعمه */
+function applyFilter(c){
+ const W=canvas.width,H=canvas.height;tint(g,W,H,c.filter);
+ const b=(c.bri||0)/100,k=(c.con||0)/100,q=(c.sat||0)/100;
+ if(b>0)layer(g,W,H,'screen','#ffffff',b*.5);else if(b<0)layer(g,W,H,'source-over','#000000',-b*.6);
+ if(k>0){g.save();g.globalCompositeOperation='soft-light';g.globalAlpha=k;g.drawImage(canvas,0,0);g.restore()}else if(k<0)layer(g,W,H,'source-over','#808080',-k*.55);
+ if(q<0)layer(g,W,H,'saturation','#808080',-q);else if(q>0)layer(g,W,H,'saturation','#ff0000',q*.35);
+}
+const tiny=document.createElement('canvas');
+function background(c){
+ const W=canvas.width,H=canvas.height,v=c.el;g.fillStyle=bg==='blur'?'#000':bg;g.fillRect(0,0,W,H);
+ if(bg!=='blur'||v.readyState<2||!v.videoWidth)return;
+ /* تمويه بالتصغير الشديد ثم التكبير */
+ tiny.width=24;tiny.height=Math.max(2,Math.round(24*H/W));const x=tiny.getContext('2d'),z=Math.max(tiny.width/v.videoWidth,tiny.height/v.videoHeight);
+ x.drawImage(v.img||v,(tiny.width-v.videoWidth*z)/2,(tiny.height-v.videoHeight*z)/2,v.videoWidth*z,v.videoHeight*z);
+ g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(tiny,0,0,W,H);g.restore();layer(g,W,H,'source-over','#000000',.25);
 }
 function wrap(s,max){const out=[];let line='';for(const w of s.split(/\s+/)){const t=line?line+' '+w:w;if(line&&g.measureText(t).width>max){out.push(line);line=w}else line=t}out.push(line);return out}
 let stickers=[],stkSel=null;const logos={};
@@ -230,6 +282,7 @@ function render(){
  const W=canvas.width,H=canvas.height;g.fillStyle='#000';g.fillRect(0,0,W,H);
  if(!clips.length)return;
  const{i,c,local}=locate(T),v=c.el;
+ background(c);
  const k=c.tr==='none'?1:Math.min(1,local/Math.min(TR,len(c)));
  let dx=0,zoom=1,alpha=1;
  if(k<1){
@@ -240,9 +293,9 @@ function render(){
  }
  if(v.readyState>=2){
   g.save();g.globalAlpha=alpha;
-  if(c.tr==='slide'&&k<1){g.fillStyle='#000';g.fillRect(dx,0,W,H)}
+  if(c.tr==='slide'&&k<1){g.fillStyle=bg==='blur'?'#000':bg;g.fillRect(dx,0,W,H)}
   cover(v.img||v,v.videoWidth,v.videoHeight,dx,zoom);g.restore();
-  applyFilter(c.filter);
+  applyFilter(c);
  }
  drawStickers(T);drawTexts(T);
 }
@@ -316,7 +369,7 @@ function handle(c,side,left){
  h.onpointerdown=e=>{
   if(busy||job)return;e.preventDefault();pause();record();h.setPointerCapture(e.pointerId);
   const x0=e.clientX,v0=c[side],el=$('tracks').querySelector('.clip[aria-pressed=true]'),L0=parseFloat(el.style.left),W0=parseFloat(el.style.width);
-  const preview=()=>{const W=canvas.width,H=canvas.height;g.fillStyle='#000';g.fillRect(0,0,W,H);cover(c.el.img||c.el,c.el.videoWidth,c.el.videoHeight,0,1);applyFilter(c.filter)};
+  const preview=()=>{background(c);cover(c.el.img||c.el,c.el.videoWidth,c.el.videoHeight,0,1);applyFilter(c)};
   h.onpointermove=m=>{
    const dv=(m.clientX-x0)/PPS*c.speed;
    c[side]=side==='in'?Math.max(0,Math.min(v0+dv,c.out-MIN)):Math.min(c.dur,Math.max(v0+dv,c.in+MIN));
@@ -340,7 +393,16 @@ function drawStrip(){
  for(const v of voices)if(v.from<d)items.push(block('voc',v.from,Math.min(v.from+v.dur,d),'🎙️',()=>{document.querySelector('[data-tab=sound]').click();show(v.from)}));
  for(const x of texts)if(x.from<d)items.push(block('txt',x.from,Math.min(x.to,d),'🔤 '+x.text,()=>show(x.from)));
  if(music&&d)items.push(block('mus',0,d,'🎵 '+$('musicName').textContent,()=>document.querySelector('[data-tab=sound]').click()));
- box.replaceChildren(...items);box.style.height=matchMedia('(max-height:620px)').matches?'':Math.max(100,...items.map(x=>({txt:97,stk:120,voc:143,mus:166})[x.className]||0))+'px';syncTl();
+ if(d){
+  const ghost=(cls,label,tool)=>{const b=block(cls+' ghost',0,d,label,()=>openTool(tool));b.style.width=Math.max(140,d*PPS)+'px';return b};
+  if(!music)items.push(ghost('mus',L('＋ إضافة صوت'),'sound'));
+  if(!texts.some(x=>x.from<d))items.push(ghost('txt',L('＋ إضافة نص'),'texts'));
+  const side=(at,name,label,act)=>{const b=document.createElement('button');b.className='side';b.dir='auto';b.style.left=(pad-at)+'px';b.innerHTML=icon(name);const t=document.createElement('span');t.textContent=label;b.appendChild(t);b.onclick=act;return b};
+  const mute=side(64,allMuted()?'muted':'sound2',L(allMuted()?'تشغيل الصوت':'كتم الصوت'),toggleMute);mute.id='muteAll';mute.setAttribute('aria-pressed',allMuted());
+  const shot=side(124,'cover',L('الغلاف'),saveCover);shot.id='coverShot';items.push(mute,shot);
+ }
+ $('addClip').hidden=!d;
+ box.replaceChildren(...items);box.style.height=matchMedia('(max-height:620px)').matches?'':Math.max(134,...items.map(x=>x.classList.contains('voc')?160:x.classList.contains('stk')?185:0))+'px';syncTl();
 }
 addEventListener('resize',drawStrip);
 addEventListener('pagehide',e=>{if(typeof ai!=='undefined'&&ai)flag(null)});
@@ -349,6 +411,8 @@ function select(c){
  if(c){$('clipIn').max=$('clipOut').max=c.dur;$('clipIn').value=c.in;$('clipOut').value=c.out;$('inText').textContent=c.in.toFixed(1);$('outText').textContent=c.out.toFixed(1);$('clipVol').value=c.vol;$('speed').value=c.speed;$('filter').value=c.filter;$('transition').value=c.tr}
  $('speed').disabled=!c||c.type==='img';$('clipVol').disabled=!c||c.type==='img';
  for(const id of ['filter','transition'])$(id).disabled=!c;
+ for(const k of ['bri','con','sat']){$(k).disabled=!c;$(k).value=c?.[k]||0;$(k+'Text').textContent=c?.[k]||0}
+ $('resetAdjust').disabled=$('duplicate').disabled=!c;syncChips();if(c&&!$('tab-look').hidden)paintChips();
  drawStrip();
 }
 function changed(t=T){scheduleSave();$('result').hidden=true;drawStrip();show(Math.min(t,total()))}
@@ -393,7 +457,7 @@ $('clipVol').oninput=e=>{if(!sel)return;record('vol'+clips.indexOf(sel));schedul
 $('speed').onchange=e=>{if(!sel)return;pause();record();sel.speed=+e.target.value;changed(offset(clips.indexOf(sel)))};
 
 /* التراجع */
-const KEYS=['in','out','vol','speed','filter','tr'];
+const KEYS=['in','out','vol','speed','filter','tr','bri','con','sat','pv'];
 const pick=c=>Object.fromEntries(KEYS.map(k=>[k,c[k]]));
 let history_=[],lastKey=null,lastAt=0,ratioNow=$('ratio').value,fitNow='contain';
 function setFit(v){$('fit').value=fitNow=v}
@@ -401,13 +465,18 @@ function setRatio(v){$('ratio').value=ratioNow=v;[canvas.width,canvas.height]=v.
 /* key: يجمع حركات المؤشر المتتالية في خطوة واحدة */
 function record(key=null,ratio=ratioNow){
  const now=Date.now(),same=key&&key===lastKey&&now-lastAt<1000;lastKey=key;lastAt=now;if(same)return;
- history_.push({clips:clips.map(c=>({c,p:pick(c)})),texts:[...texts],stickers:[...stickers],voices:[...voices],ratio,fit:$('fit').value,sel});if(history_.length>40)history_.shift();$('undo').disabled=false;
+ history_.push(snap(ratio));if(history_.length>40)history_.shift();future=[];syncUndo();
 }
-$('undo').onclick=()=>{
- const h=history_.pop();if(!h||busy)return;pause();lastKey=null;
- clips=h.clips.map(({c,p})=>{Object.assign(c,p);if(c.gain)c.gain.gain.value=c.vol;return c});texts=[...h.texts];stickers=[...h.stickers];voices=[...h.voices];listVoices();fillForm(null);stkSel=null;listStickers();setRatio(h.ratio);setFit(h.fit);
- $('undo').disabled=!history_.length;select(clips.includes(h.sel)?h.sel:clips[0]||null);listTexts();changed();
-};
+let future=[];
+const snap=(ratio=ratioNow)=>({clips:clips.map(c=>({c,p:{...Object.fromEntries(KEYS.map(k=>[k,undefined])),...pick(c)}})),texts:[...texts],stickers:[...stickers],voices:[...voices],ratio,fit:$('fit').value,bg,sel});
+function syncUndo(){$('undo').disabled=!history_.length;$('redo').disabled=!future.length}
+function travel(from,to){
+ if(!from.length||busy||job)return;const now=snap(),h=from.pop();to.push(now);pause();lastKey=null;
+ clips=h.clips.map(({c,p})=>{Object.assign(c,p);if(c.gain)c.gain.gain.value=c.vol;return c});texts=[...h.texts];stickers=[...h.stickers];voices=[...h.voices];listVoices();fillForm(null);stkSel=null;listStickers();setRatio(h.ratio);setFit(h.fit);bg=h.bg;syncBg();
+ syncUndo();select(clips.includes(h.sel)?h.sel:clips[0]||null);listTexts();changed();
+}
+$('undo').onclick=()=>travel(history_,future);
+$('redo').onclick=()=>travel(future,history_);
 
 /* الحفظ التلقائي داخل المتصفح (IndexedDB) */
 let db=null,canSave=false,saveTimer=null,fileWrites=new Map();
@@ -421,7 +490,7 @@ function storeFile(id,file){if(db)fileWrites.set(id,tx('files','readwrite',s=>s.
 function scheduleSave(){if(!canSave)return;clearTimeout(saveTimer);note('جارٍ الحفظ...');saveTimer=setTimeout(saveNow,600)}
 async function saveNow(){
  clearTimeout(saveTimer);if(!canSave)return;
- const data={clips:clips.map(c=>({...pick(c),type:c.type,fid:c.fid,dur:c.dur,thumb:c.thumb})),texts,stickers,voices,voiceVol:+$('voiceVol').value,ratio:ratioNow,fit:fitNow,music:music?{fid:music.fid,name:music.name}:null,musicVol:+$('musicVol').value};
+ const data={clips:clips.map(c=>({...pick(c),type:c.type,fid:c.fid,dur:c.dur,thumb:c.thumb})),texts,stickers,voices,voiceVol:+$('voiceVol').value,ratio:ratioNow,fit:fitNow,bg,music:music?{fid:music.fid,name:music.name}:null,musicVol:+$('musicVol').value};
  try{
   const used=[...data.clips,...data.stickers.filter(x=>x.fid),...data.voices,...(data.music?[data.music]:[])].map(x=>x.fid);
   for(const id of used)if(fileWrites.has(id)&&!await fileWrites.get(id))throw new Error('file');
@@ -443,7 +512,7 @@ async function restore(){
    for(const x of data.clips){const url=await urlFor(x.fid),c={...x,url};c.el=makeMedia(c);await openMedia(c);loaded.push(c)}
    const savedStickers=data.stickers||[];for(const x of savedStickers)if(x.fid&&!logos[x.fid]){const im=new Image();im.src=await urlFor(x.fid);await im.decode();logos[x.fid]=im}
    for(const v of data.voices||[])if(!buffers[v.fid]){const blob=await tx('files','readonly',s=>s.get(v.fid));if(!blob)throw new Error('missing');buffers[v.fid]=await decode(blob)}
-   clips=loaded;texts=data.texts;stickers=savedStickers;voices=data.voices||[];$('voiceVol').value=data.voiceVol??1;setRatio(data.ratio);setFit(data.fit||'contain');$('musicVol').value=data.musicVol;
+   clips=loaded;texts=data.texts;stickers=savedStickers;voices=data.voices||[];$('voiceVol').value=data.voiceVol??1;setRatio(data.ratio);setFit(data.fit||'contain');bg=data.bg||'#000000';$('musicVol').value=data.musicVol;
    if(data.music){const url=await urlFor(data.music.fid),el=new Audio(url);el.preload='auto';el.load();music={el,url,...data.music};$('musicName').textContent=music.name;$('noMusic').hidden=false}
   }
   /* حذف الملفات التي لم يعد المشروع يستعملها */
@@ -452,12 +521,12 @@ async function restore(){
   canSave=true;note(data?'✅ تمت استعادة مشروعك':'💾 الحفظ التلقائي مفعّل');
   navigator.storage?.persist?.().catch(()=>{});
  }catch(e){console.error(e);note('⚠️ تعذر استعادة المشروع أو تفعيل الحفظ. أعد تحميل الصفحة، أو اضغط «مشروع جديد».')}
- busy=false;lock(false);select(clips[0]||null);listTexts();listStickers();listVoices();drawStrip();if(clips.length)say('');show(0);
+ busy=false;lock(false);syncBg();select(clips[0]||null);listTexts();listStickers();listVoices();drawStrip();if(clips.length)say('');show(0);
 }
 $('newProject').onclick=async()=>{
  if(busy||job||!confirm(L('بدء مشروع جديد؟ سيُحذف المشروع الحالي نهائياً.')))return;
  pause();clearTimeout(saveTimer);canSave=false;
- aiCancel();clips=[];texts=[];stickers=[];voices=[];fillForm(null);listVoices();stkSel=null;listStickers();history_=[];$('undo').disabled=true;dropMusic();$('result').hidden=true;select(null);listTexts();show(0);say(L('أضف فيديو لتبدأ ✨'));
+ aiCancel();clips=[];texts=[];stickers=[];voices=[];fillForm(null);listVoices();stkSel=null;listStickers();history_=[];future=[];syncUndo();bg='#000000';syncBg();document.body.classList.remove('full');openTool(null);dropMusic();$('result').hidden=true;select(null);listTexts();show(0);say(L('أضف فيديو لتبدأ ✨'));
  try{if(!db)db=await openDb();await tx('meta','readwrite',s=>s.clear());await tx('files','readwrite',s=>s.clear());fileWrites.clear();canSave=true;note('💾 الحفظ التلقائي مفعّل')}catch{note('⚠️ تعذر حفظ المشروع. لا تغلق الصفحة قبل التصدير.')}
 };
 
@@ -662,7 +731,61 @@ $('musicFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)re
 $('noMusic').onclick=()=>{pause();dropMusic();scheduleSave();drawStrip();$('result').hidden=true};
 $('musicVol').oninput=e=>{scheduleSave();if(music?.gain)music.gain.gain.value=+e.target.value;$('result').hidden=true};
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-selected',x===b);$('tab-'+x.dataset.tab).hidden=x!==b})||listStickers());
+function openTool(name){
+ const button=name&&document.querySelector('[data-tab='+name+']');
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===button));
+ document.querySelectorAll('.panel').forEach(x=>x.hidden=x.id!=='tab-'+name);
+ $('panels').hidden=$('sheetHead').hidden=!button;$('toolbar').hidden=!!button;
+ if(button){$('sheetTitle').textContent=button.textContent.trim();if(!sel&&clips.length)select(clips[locate(T).i]);if(name==='look')paintChips()}
+ listStickers();drawStrip();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>openTool(b.dataset.tab));
+$('sheetDone').onclick=()=>openTool(null);
+$('full').onclick=()=>{document.body.classList.toggle('full');drawStrip();show(T)};
+
+/* أزرار الفلاتر والانتقالات: تعكس القائمة الأصلية وتستعمل نفس منطقها */
+function chips(selectId,boxId,pictures){
+ const list=$(selectId);list.hidden=true;
+ $(boxId).replaceChildren(...[...list.options].map(o=>{const b=document.createElement('button');b.dataset.v=o.value;if(pictures)b.appendChild(document.createElement('i'));const t=document.createElement('span');t.textContent=o.textContent;b.appendChild(t);b.onclick=()=>{if(!sel)return;list.value=o.value;list.dispatchEvent(new Event('change'));syncChips()};return b}));
+}
+function syncChips(){for(const [a,b] of [['filter','filterChips'],['transition','transChips']])for(const x of $(b).children){x.disabled=!sel;x.setAttribute('aria-pressed',!!sel&&x.dataset.v===$(a).value)}}
+/* صورة مصغرة حقيقية لكل فلتر من المقطع المحدد */
+function paintChips(){
+ if(!sel||!sel.thumb)return;const im=new Image();im.onload=()=>{for(const b of $('filterChips').children){const c=document.createElement('canvas');c.width=c.height=108;const x=c.getContext('2d');x.drawImage(im,35,0,90,90,0,0,108,108);tint(x,108,108,b.dataset.v);b.querySelector('i').style.backgroundImage='url('+c.toDataURL('image/jpeg',.7)+')'}};im.src=sel.thumb;
+}
+
+/* الضبط */
+const ADJUST=['bri','con','sat'];
+for(const k of ADJUST)$(k).oninput=e=>{if(!sel)return;pause();record(k+clips.indexOf(sel));sel[k]=+e.target.value;$(k+'Text').textContent=sel[k];$('result').hidden=true;scheduleSave();showClip(sel)};
+$('resetAdjust').onclick=()=>{if(!sel)return;pause();record();for(const k of ADJUST)sel[k]=0;select(sel);showClip(sel);scheduleSave();$('result').hidden=true};
+function showClip(c){const o=offset(clips.indexOf(c));show(T>=o&&T<o+len(c)?T:o+Math.min(TR,len(c)/2))}
+
+/* الخلفية */
+let bg='#000000';
+function syncBg(){for(const b of $('swatches').children)b.setAttribute('aria-pressed',b.dataset.v===bg)}
+$('swatches').replaceChildren(...['#000000','#ffffff','#2b2d42','#c9f658','#ff5d8f','#2563eb','#f59e0b','blur'].map(v=>{const b=document.createElement('button');b.dataset.v=v;if(v==='blur'){b.textContent=L('ضبابي');b.id='blurBg';b.style.width='auto';b.style.padding='0 14px'}else{b.style.background=v;b.setAttribute('aria-label',v)}b.onclick=()=>{if(bg===v)return;pause();record();bg=v;syncBg();hasPrev=false;$('result').hidden=true;scheduleSave();show(T)};return b}));
+
+/* تكرار المقطع */
+$('duplicate').onclick=async()=>{
+ if(!sel||busy)return;pause();const source=sel,el=makeMedia(source);
+ try{await openMedia({el})}catch{say(L('تعذر عرض هذا المقطع.'));return}
+ const i=clips.indexOf(source);if(i<0)return;record();const copy={...source,el,gain:null};clips.splice(i+1,0,copy);select(copy);changed(offset(i+1))
+};
+
+/* كتم صوت كل المقاطع */
+const allMuted=()=>clips.some(c=>c.type!=='img')&&clips.every(c=>c.type==='img'||c.vol===0);
+function toggleMute(){
+ if(busy||job)return;pause();record();const on=!allMuted();
+ for(const c of clips)if(c.type!=='img'){if(on){if(c.vol>0)c.pv=c.vol;c.vol=0}else c.vol=c.pv||1;if(c.gain)c.gain.gain.value=c.vol}
+ select(sel);scheduleSave();$('result').hidden=true;say(L(on?'تم كتم صوت المقاطع':'تم تشغيل صوت المقاطع'))
+}
+/* صورة الغلاف: الإطار الظاهر حالياً */
+function saveCover(){
+ if(busy||job||!clips.length)return;pause();
+ canvas.toBlob(async blob=>{if(!blob)return;const file=new File([blob],fileName('jpg').replace('VID_','IMG_'),{type:'image/jpeg'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)},'image/jpeg',.92)
+}
 
 /* التصدير */
 function lock(on){if(on)canvas.classList.remove('drag');tl.inert=on;$('tools2').inert=on;$('quality').disabled=$('lang').disabled=on;$('workspace').inert=on;$('workspace').style.opacity=on?.35:1;$('play').hidden=$('seek').disabled=on;$('export').hidden=on;$('progress').hidden=$('cancel').hidden=!on}
@@ -701,13 +824,14 @@ $('cancel').onclick=()=>abort(L('تم إلغاء التصدير.'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec?.();if(canSave)saveNow();abort(L('توقف التصدير لأنك غادرت الصفحة.'));pause()}});
 $('share').onclick=()=>navigator.share({files:[resultFile]}).catch(()=>{});
 addEventListener('beforeunload',e=>{if(clips.length&&!canSave)e.preventDefault()});
-$('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('laqta-lang',lang)}catch{}applyLang();$('result').hidden=true;$('saveState').textContent='';$('status').textContent=clips.length?'':L('أضف فيديو لتبدأ ✨');$('musicName').textContent=music?music.name:L('لا توجد موسيقى');fillForm(txtSel);listTexts();listStickers();listVoices();$('aiStatus').textContent='';drawStrip()};
-const ICONS={clips:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/>',texts:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',sound:'<path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/>',look:'<circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/>',stickers:'<circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9h.01M15 9h.01"/>',ai:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17v4M17 19h4"/>',undo:'<path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/>',file:'<path d="M6 3h8l4 4v14H6zM12 11v6M9 14h6"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'};
+$('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('laqta-lang',lang)}catch{}applyLang();$('result').hidden=true;$('saveState').textContent='';$('status').textContent=clips.length?'':L('أضف فيديو لتبدأ ✨');$('musicName').textContent=music?music.name:L('لا توجد موسيقى');fillForm(txtSel);listTexts();listStickers();listVoices();$('aiStatus').textContent='';$('blurBg').textContent=L('ضبابي');chips('filter','filterChips',true);chips('transition','transChips',false);syncChips();openTool(null);drawStrip()};
+const ICONS={clips:'<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 18M8.5 15.5L20 6"/>',trans:'<path d="M3 6l9 6-9 6zM21 6l-9 6 9 6z"/>',adjust:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',format:'<rect x="4" y="4" width="16" height="16" rx="2"/>',bg:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12l8-8M4 20L20 4M12 20l8-8"/>',redo:'<path d="M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6"/>',full:'<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',sound2:'<path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6"/>',muted:'<path d="M4 9v6h4l5 4V5L8 9zM16 9l5 6M21 9l-5 6"/>',cover:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6M15.5 9h.01"/>',texts:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',sound:'<path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/>',look:'<circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/>',stickers:'<circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9h.01M15 9h.01"/>',ai:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17v4M17 19h4"/>',undo:'<path d="M9 7L4 12l5 5M4 12h10a6 6 0 016 6"/>',file:'<path d="M6 3h8l4 4v14H6zM12 11v6M9 14h6"/>',plus:'<path d="M12 5v14M5 12h14"/>',play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'};
 const icon=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n]+'</svg>';
 document.querySelectorAll('nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.tab)));
 document.querySelectorAll('[data-icon]').forEach(x=>x.outerHTML=icon(x.dataset.icon));
 $('closeResult').onclick=()=>$('result').hidden=true;
 applyLang();if(lang!=='ar'){$('status').textContent=L('أضف فيديو لتبدأ ✨');$('musicName').textContent=L('لا توجد موسيقى')}
+chips('filter','filterChips',true);chips('transition','transChips',false);syncBg();syncUndo();
 select(null);listStickers();render();ui();
 let crashed=null;try{crashed=sessionStorage.getItem('laqta-ai')}catch{}
 restore().then(()=>{if(!crashed)return;flag(null);document.querySelector('[data-tab=ai]').click();aiSay(L('أُعيد تحميل الصفحة أثناء الترجمة، وقد يكون السبب نقص الذاكرة. النموذج المستعمل: ')+crashed)});
